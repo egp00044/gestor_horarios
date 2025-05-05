@@ -4,6 +4,7 @@ import cookieParser from 'cookie-parser';
 
 import authRoutes from './routes/auth.routes.js'
 import taskRoutes from './routes/task.routes.js'
+import asignaturaRoutes from './routes/asignatura.routes.js'
 
 // initialzing packages
 const app = express();
