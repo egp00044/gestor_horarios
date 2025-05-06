@@ -1,12 +1,12 @@
 export const validateSchema = (schema) => (req, res, next) => {
     try{
+        // Validación del schema
         schema.parse(req.body);
-        next();
+        next(); // Si la validación pasa, continua con el siguiente middleware
     }catch(error){
-        return res.status(400).json({
-            error: error.errors.map((err) => ({
-                message: err.message  // El mensaje de error asociado
-            }))
-        });
+        // Si hay un error, devuelve una respuesta con el código 400 y los mensajes de error
+        return res
+            .status(400)
+            .json(error.errors.map((err) => err.message)); 
     }
 }

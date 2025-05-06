@@ -5,13 +5,29 @@ import {createAccessToken} from '../libs/jwt.js';
 
 export const register = async (req, res) => {
     const {email, password, username} = req.body
+    const errors = [];
 
     try{
 
-        const userFound = await User.findOne({email});
-        if(userFound){
-            return res.status(400).json({message: ["El correo ya está en uso"]});
+        const userFoundByEmail = await User.findOne({email});
+        if(userFoundByEmail){
+            errors.push("El correo ya está en uso");
         }
+
+        const userFoundByUsername = await User.findOne({username});
+        if(userFoundByUsername){
+            errors.push("El usuario ya está en uso");
+        }
+
+        if (password.length < 6) {
+            errors.push("La contraseña debe tener al menos 6 caracteres");
+        }
+
+        // Si hay errores, devuélvelos todos
+        if (errors.length > 0) {
+            return res.status(400).json(errors);
+        }
+        
 
         // encriptamos el hash
         const passwordHash = await bcrypt.hash(password, 10)
@@ -45,16 +61,18 @@ export const register = async (req, res) => {
 }
 
 export const login = async (req, res) => {
-    const { email, password } = req.body;
+    const { username, password } = req.body;
 
     try {
-        const userFound = await User.findOne({ email });
-        if (!userFound)
-            return res.status(400).json({ message: "User not found" }); // ✅
+        const userFound = await User.findOne({ username });
+        if (!userFound){
+            return res.status(400).json("Usuario incorrecto"); 
+        }
 
         const isMatch = await bcrypt.compare(password, userFound.password);
-        if (!isMatch)
-            return res.status(400).json({ message: "Incorrect password" }); // ✅
+        if (!isMatch){
+            return res.status(400).json("Contraseña incorrecta" ); 
+        }
 
         const token = await createAccessToken({ id: userFound._id });
 
