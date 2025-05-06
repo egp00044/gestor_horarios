@@ -66,12 +66,13 @@ export const login = async (req, res) => {
     try {
         const userFound = await User.findOne({ username });
         if (!userFound){
-            return res.status(400).json("Usuario incorrecto"); 
+            return res.status(400).json(["Usuario incorrecto"]);
+
         }
 
         const isMatch = await bcrypt.compare(password, userFound.password);
         if (!isMatch){
-            return res.status(400).json("Contraseña incorrecta" ); 
+            return res.status(400).json(["Contraseña incorrecta"]);
         }
 
         const token = await createAccessToken({ id: userFound._id });
