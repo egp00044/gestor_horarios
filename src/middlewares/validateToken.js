@@ -15,4 +15,6 @@ export const authRequired = (req, res, next) => {
         req.user = user;
         next(); 
     });
+
+    // cuando cree un usuario root: las asignaturas solo pueden ser editadas por él 
 };
