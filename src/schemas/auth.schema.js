@@ -7,14 +7,15 @@ export const registerSchema = z.object({
         .string({required_error: 'Email requerido'})
         .email({message: 'Email inválido'}),
     password: z
-        .string({required_error: 'Contraseña requerida'}),
+        .string({required_error: 'Contraseña requerida'})
 });
 
 export const loginSchema = z.object({
     username: z
-        .string({required_error: 'Usuario requerido'}),
+      .string({required_error: 'Usuario requerido'}),
     password: z
-        .string({required_error: 'Contraseña requerida'}),
+        .string({required_error: 'Contraseña requerida'})
+        .min(6, { message: 'La contraseña debe tener al menos 6 caracteres'}),
 });
 
 export const asignaturaSchema = z.object({

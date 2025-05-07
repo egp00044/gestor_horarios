@@ -1,5 +1,8 @@
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext';
+import { useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import {Link} from 'react-router-dom';
 
 function LoginPage() {
   const {
@@ -10,54 +13,61 @@ function LoginPage() {
 
   const { 
       signin,
-      //isAuthenticated, 
+      isAuthenticated, 
       errors: SigninErrors 
   } = useAuth(); 
 
+  const navigate = useNavigate();
 
+  useEffect(() => {
+      if (isAuthenticated) navigate('/tasks');
+  }, [isAuthenticated, navigate]);
 
-  const onSubmit = handleSubmit((data) => {
-    signin(data);
+  const onSubmit = handleSubmit(async (values) => {
+      await signin(values);
   });
 
-
   return (
-    <div className="flex h-[calc(100vh-100px)] items-center justify-center">
-      <div className="bg-zinc-800 max-w-md w-full p-10 rounded-md">
+    <div className="contenedor-principal-login">
+      <div className="caja-contenido-login">
 
-        {
-            SigninErrors.map((error, i) => (
-            <div key={i} className="bg-red-500 p-2 text-white rounded mb-1">
+        {SigninErrors.map((error, i) => (
+            <div key={i} className="caja-mensaje-error">
                 {error}
             </div>
         ))}
 
-
-
         <form onSubmit={onSubmit}>
-
-          <h1 className="text-2xl font-bold">Login</h1>
+          <h1 className="titulo-texto-principal">Iniciar de sesión</h1>
+          <h1 className="subtitulo-texto-secundario">Saca el máximo partido a tu vida universitaria</h1>
 
           <input
               type="text"
               {...register("username", { required: true })}
-              className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2"
+              className="input-estilo"
               placeholder='Username'
           />
-          {errors.username && <p className="text-red-500">Username es requerido</p>}
+          {errors.username && <p className="texto-rojo">Username es requerido</p>}
 
           <input
               type="password"
               {...register("password", { required: true })}
-              className="w-full bg-zinc-700 text-white px-4 py-2 rounded-md my-2"
+              className="input-estilo"
               placeholder='Password'
           />
-          {errors.password && <p className="text-red-500">Password es requerido</p>}
+          {errors.password && <p className="texto-rojo">Password es requerido</p>}
 
-          <button type="submit" className="bg-blue-500 text-white px-4 py-2 rounded-md mt-2 w-full">
+          <button type="submit" className="boton-azul">
               Iniciar sesión
           </button>
+
         </form>
+
+        <p className="flex-espaciado">
+          ¿No tienes una cuenta aún? 
+          <Link to="/register" className="enlace-azul">Registrate</Link>
+        </p>
+
       </div>
     </div>
   )

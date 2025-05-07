@@ -1,0 +1,90 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* HOJA DE ESTILOS PARA LAS PAGINAS DE INICIO DE SESIÓN Y REGISTRO */
+
+/* Estilos para el contenedor principal */
+.contenedor-principal-login {
+    display: flex;
+    height: calc(100vh - 100px);
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* Estilos para la caja de contenido */
+  .caja-contenido-login {
+    background-color: #2d2d2d; /* Color de fondo de la caja */
+    max-width: 28rem;
+    width: 100%;
+    padding: 2.5rem;
+    border-radius: 0.375rem;
+  }
+  
+  /* Estilos para los textos */
+  .titulo-texto-principal {
+    font-size: 1.5rem;
+    font-weight: bold;
+    text-align: center;
+  }
+  
+  .subtitulo-texto-secundario {
+    font-size: 0.875rem;
+    text-align: center;
+  }
+  
+  .texto-rojo {
+    color: #f56565; /* Color rojo para los mensajes de error */
+  }
+  
+  .texto-azul {
+    color: #38bdf8; /* Color azul para el enlace */
+  }
+  
+  /* Estilos para los inputs */
+  .input-estilo {
+    background-color: #374151; /* Color de fondo para los inputs */
+    color: white;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-radius: 0.375rem;
+    margin-top: 0.5rem;
+    margin-bottom: 0.5rem;
+    width: 100%;
+  }
+  
+  /* Estilos para los botones */
+  .boton-azul {
+    background-color: #3b82f6; /* Fondo azul para el botón */
+    color: white;
+    padding-left: 1rem;
+    padding-right: 1rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    border-radius: 0.375rem;
+    margin-top: 0.5rem;
+    width: 100%;
+  }
+  
+  /* Estilos para el enlace */
+  .enlace-azul {
+    color: #38bdf8; /* Color azul para el enlace */
+  }
+  
+  .flex-espaciado {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: space-between;
+  }
+
+/* Estilos para la caja de error*/
+.caja-mensaje-error {
+    background-color: #f56565; /* bg-red-500 */
+    padding: 0.5rem; /* p-2 */
+    color: white; /* text-white */
+    text-align: center; /* text-center */
+    margin-top: 0.5rem; /* my-2 (margen superior e inferior) */
+    margin-bottom: 0.5rem; /* my-2 (margen superior e inferior) */
+}

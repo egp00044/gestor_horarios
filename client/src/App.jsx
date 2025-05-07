@@ -4,7 +4,9 @@ import {AuthProvider} from './context/AuthContext.jsx';
 import RegisterPage from "./pages/RegisterPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 
-import './index.css';
+import "./styles/index.css";
+import "./styles/loginRegister.css";
+
 
 function App() {
   return (
