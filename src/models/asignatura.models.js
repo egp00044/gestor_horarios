@@ -29,7 +29,7 @@ const asignaturaSchema = new mongoose.Schema({
         type: String,
         required: true,
         trim: true,
-        enum: ['primero', 'segundo'],
+        enum: ['primero', 'segundo', 'ambos'],
     }
 }, {
     timestamps: true

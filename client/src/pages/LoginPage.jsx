@@ -3,6 +3,8 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import {Link} from 'react-router-dom';
+import foto from '../assets/foto.jpg';  // La ruta relativa correcta
+
 
 function LoginPage() {
   const {
@@ -29,7 +31,14 @@ function LoginPage() {
 
   return (
     <div className="contenedor-principal-login">
-      <div className="caja-contenido-login">
+      <div className='contenedor-izquierda'> 
+        <div className='enlace-home'>Volver al inicio</div> 
+          <div className='aux'>
+            <img src={foto} alt="Imagen Lateral" className="imagen-centrada" />
+          </div>
+      </div>
+
+      <div className="contenedor-derecha">
 
         {SigninErrors.map((error, i) => (
             <div key={i} className="caja-mensaje-error">
@@ -37,35 +46,40 @@ function LoginPage() {
             </div>
         ))}
 
-        <form onSubmit={onSubmit}>
-          <h1 className="titulo-texto-principal">Iniciar de sesión</h1>
-          <h1 className="subtitulo-texto-secundario">Saca el máximo partido a tu vida universitaria</h1>
+        <form onSubmit={onSubmit} className='ubicacion-formulario'>
 
-          <input
-              type="text"
-              {...register("username", { required: true })}
-              className="input-estilo"
-              placeholder='Username'
-          />
-          {errors.username && <p className="texto-rojo">Username es requerido</p>}
+          <div className='ubicacion-texto'>
+            <h1 className="titulo-texto-principal">Inicio de sesión</h1>
+            <h1 className="subtitulo-texto-secundario">Saca el máximo partido a tu vida universitaria</h1>
+          </div>
+          
+          <div>
+            <input
+                type="text"
+                {...register("username", { required: true })}
+                className="input-estilo"
+                placeholder='Usuario'
+            />
+            {errors.username && <p className="texto-rojo">Username es requerido</p>}
 
-          <input
-              type="password"
-              {...register("password", { required: true })}
-              className="input-estilo"
-              placeholder='Password'
-          />
-          {errors.password && <p className="texto-rojo">Password es requerido</p>}
-
-          <button type="submit" className="boton-azul">
+            <input
+                type="password"
+                {...register("password", { required: true })}
+                className="input-estilo"
+                placeholder='Contraseña'
+            />
+            {errors.password && <p className="texto-rojo">Password es requerido</p>}
+          </div>
+          
+          <button type="submit" className="boton-siguiente">
               Iniciar sesión
           </button>
 
         </form>
 
-        <p className="flex-espaciado">
+        <p className="flex-texto-espaciado">
           ¿No tienes una cuenta aún? 
-          <Link to="/register" className="enlace-azul">Registrate</Link>
+          <Link to="/register" className="enlace">Regístrate</Link>
         </p>
 
       </div>

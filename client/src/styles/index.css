@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 body{
-    background-color: #D4B496;
+    background-color: #DCD2C6   
+    ;
     color: white;
 }

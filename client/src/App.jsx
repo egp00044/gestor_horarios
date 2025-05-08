@@ -3,6 +3,7 @@ import {AuthProvider} from './context/AuthContext.jsx';
 
 import RegisterPage from "./pages/RegisterPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
+import AsignaturasIndex from "./pages/Asignaturas/Index.jsx";
 
 import "./styles/index.css";
 import "./styles/loginRegister.css";
@@ -13,13 +14,19 @@ function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          {/* Ruras de usuario */}
           <Route path='/' element={<h1>Home page</h1>}/>
           <Route path='/login' element={<LoginPage/>}/>
           <Route path='/register' element={<RegisterPage/>}/>
+
+          {/* Ruras de tareas */}
           <Route path='/tasks' element={<h1>Tasks page</h1>}/>
           <Route path='/add-task' element={<h1>New taks</h1>}/>
           <Route path='/tasks/:id' element={<h1>Home page</h1>}/>
           <Route path='/profile' element={<h1>Profile</h1>}/>
+
+          {/* Ruras de asignaturas */}
+          <Route path='/asignaturas' element={<AsignaturasIndex/>}/>
 
         </Routes>
       </BrowserRouter>
