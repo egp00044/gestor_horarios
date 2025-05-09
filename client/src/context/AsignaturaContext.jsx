@@ -1,5 +1,5 @@
 import { createContext} from "react";
-import { aisgnaturaListRequest } from "../api/asignatura";
+import { asignaturaListRequest } from "../api/asignatura";
 
 // Creamos el contexto
 export const AsignaturaContext = createContext();

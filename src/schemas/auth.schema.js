@@ -42,4 +42,17 @@ export const asignaturaSchema = z.object({
       invalid_type_error: 'El cuatrimestre debe ser "primero" o "segundo"',
     }),
   });
+
+export const horarioSchema = z.object({
+  nombre: z
+    .string({ required_error: 'Nombre del horario requerido' })
+    .min(1, { message: 'El nombre no puede estar vacío' }),
+
+  asignaturas: z.array(z.string().uuid({ message: 'Las asignaturas deben ser identificadores válidos' })).nonempty({ message: 'Debe tener al menos una asignatura' }),
+
+  user: z
+    .string({ required_error: 'El ID de usuario es requerido' })
+    .uuid({ message: 'El ID de usuario debe ser un identificador válido' }), 
+});
+
   

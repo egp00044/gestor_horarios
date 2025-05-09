@@ -4,6 +4,7 @@ import {AuthProvider} from './context/AuthContext.jsx';
 import RegisterPage from "./pages/RegisterPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import AsignaturasIndex from "./pages/Asignaturas/Index.jsx";
+import HorariosIndex from "./pages/Horarios/Index.jsx";
 
 import "./styles/index.css";
 import "./styles/loginRegister.css";
@@ -27,6 +28,9 @@ function App() {
 
           {/* Ruras de asignaturas */}
           <Route path='/asignaturas' element={<AsignaturasIndex/>}/>
+
+          {/* Ruras de horarios */}
+          <Route path='/horarios' element={<HorariosIndex/>}/>
 
         </Routes>
       </BrowserRouter>
