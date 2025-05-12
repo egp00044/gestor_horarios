@@ -22,7 +22,7 @@ function LoginPage() {
   const navigate = useNavigate();
 
   useEffect(() => {
-      if (isAuthenticated) navigate('/tasks');
+      if (isAuthenticated) navigate('/asignaturas');
   }, [isAuthenticated, navigate]);
 
   const onSubmit = handleSubmit(async (values) => {
@@ -32,11 +32,12 @@ function LoginPage() {
   return (
     <div className="contenedor-principal-login">
       <div className='contenedor-izquierda'> 
-        <div className='enlace-home'>Volver al inicio</div> 
-          <div className='aux'>
-            <img src={foto} alt="Imagen Lateral" className="imagen-centrada" />
-          </div>
+
+      <div className='aux'>
+        <img src={foto} alt="Imagen Lateral" className="imagen-centrada" />
       </div>
+
+    </div>
 
       <div className="contenedor-derecha">
 

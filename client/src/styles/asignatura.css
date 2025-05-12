@@ -1,3 +1,78 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ========================
+   ESTILOS DE LAS VISTAS DE ASIGNATURA
+   ======================== */
+
+
+/* Contenedor principal centrado */
+.contenedor-principal-asignaturas {
+  display: flex;
+  flex-direction: column;     /* Alineación en filas (horizontal) */
+  flex-wrap: nowrap;         /* Permite que los elementos se envuelvan en varias filas si no caben */
+  padding: 1rem;
+  width: 100%;
+  min-height: 100%;
+  background-color: #A86834;
+  gap: 2.5rem; /* espacio entre cabecera y lista */
+
+}
+
+/* Cabecera con título centrado y enlaces a la izquierda */
+.cabecera-asignaturas {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  width: 100%;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+}
+
+.titulo-vista-asignaturas{
+  flex: 1;
+  text-align: center;
+  color: white;
+  font-size: 1.5rem;
+}
+
+.enlaces {
+  position: absolute;
+  left: 0;
+  display: flex;
+  gap: 1rem;
+}
+
+.lista-asignaturas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  padding: 1rem;
+  width: 100%;
+  justify-content: flex-start;
+}
+
+.caja-asignatura {
+  background-color: #f3f3f3;
+  padding: 1rem;
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  font-family: 'Inria Sans', sans-serif;
+  color: #393531;
+  transition: transform 0.2s;
+  min-width: 200px;
+  max-width: 300px;
+  flex: 1 1 200px; /* Ajustable según diseño */
+}
+
+.caja-asignatura:hover {
+  transform: translateY(-4px);
+}
+
+.titulo-asignatura {
+  width: 100%;
+  margin-bottom: 1rem;
+  color: white;
+}

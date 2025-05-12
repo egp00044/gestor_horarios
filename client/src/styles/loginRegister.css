@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=Inria+Sans&display=swap');
-
 /* ========================
    ESTILOS DE LOGIN/REGISTRO
    ======================== */
@@ -69,15 +67,20 @@
   display: block; /* para evitar espacios fantasma en imágenes */
 }
 
-.enlace-home {
+.enlaces {
   position: absolute;
   top: 0;
   left: 0;
-  font-size: 1rem; /* Ajusta el tamaño si lo necesitas */
-  color: #DCD2C6; /* Color del enlace */
-  text-decoration: none; /* Para quitar el subrayado, si es necesario */
-  padding-top: 10px;
-  padding-left: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px;
+}
+
+.enlace-individual{
+  font-size: 1rem;
+  color: #DCD2C6;
+  text-decoration: none;
 }
 
 
@@ -91,7 +94,7 @@
 
 /* Títulos */
 .titulo-texto-principal {
-  font-family: 'Inria Sans', sans-serif;
+  /*font-family: 'Inria Sans', sans-serif; */
   font-size: 2rem;
   text-align: center;
   font-weight: bold;
@@ -99,7 +102,7 @@
 }
 
 .subtitulo-texto-secundario {
-  font-family: 'Inria Sans', sans-serif;
+  /*font-family: 'Inria Sans', sans-serif;*/
   font-size: 1rem;
   text-align: center;
   color: #393531;

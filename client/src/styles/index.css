@@ -7,3 +7,19 @@ body{
     ;
     color: white;
 }
+
+.enlaces {
+    display: flex;
+    flex-direction: row;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .enlace-individual {
+    font-size: 1rem;
+    color: #DCD2C6;
+    text-decoration: none;
+    background-color: #393531;
+    padding: 0.5rem 1rem;
+    border-radius: 0.5rem;
+  }

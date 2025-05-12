@@ -1,11 +1,32 @@
-import React from 'react';
+import React, { useContext, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom'; // Importar useNavigate
+
+import { HorarioContext } from '../../context/HorarioContext';
 
 function HorariosIndex() {
-    return (
-      <div>
-        <h1>Lista de Horarios</h1>
-      </div>
-    );
-  };
+  const { horarios, cargarHorarios } = useContext(HorarioContext);
+
+  const navigate = useNavigate(); // Usar useNavigate para obtener la función de navegación
+
+  useEffect(() => {
+    cargarHorarios(); // Cargar los horarios
+  }, []);
+
+  return (
+   <div>
+    <p> hola </p>
   
-  export default HorariosIndex;
+    <div>
+      {horarios && horarios.map((horario) => (
+        <div key={horario._id}>
+          <div>
+            <strong>{horario.nombre}</strong>
+          </div>
+        </div>
+      ))}
+    </div>
+     </div>
+  );
+}
+
+export default HorariosIndex;

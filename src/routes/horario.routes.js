@@ -11,7 +11,7 @@ import {
 
 const router = Router();
 
-router.get('/horarios', authRequired, getHorarios);
+router.get('/horarios', getHorarios);
 router.get('/horarios/usuario', authRequired, getHorariosPorUsuario);
 router.post('/horario', authRequired, createHorario);
 router.get('/horario/:id', authRequired ,getHorario);
