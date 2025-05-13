@@ -46,7 +46,15 @@ export const register = async (req, res) => {
         const token = await createAccessToken({id: userSaved._id});
 
         // envio la repuesta
-        res.cookie('token', token);
+        res.cookie('token', token, {
+            sameSite: 'none', // Para permitir cookies cross-site
+            secure: 'true', // Solo en producción
+            httpOnly: true, // Hace que la cookie sea inaccesible a JavaScript
+            // Si es producción, debe ser 'Strict' para la seguridad
+            // En desarrollo puede estar en 'Lax' o 'Strict' dependiendo de tus necesidades
+            sameSite: 'Strict', 
+        });
+        
         res.json({
             id : userSaved._id,
             username : userSaved.username,
@@ -78,6 +86,7 @@ export const login = async (req, res) => {
         const token = await createAccessToken({ id: userFound._id });
 
         res.cookie('token', token, {
+            sameSite: 'none',
             httpOnly: true,
             secure: process.env.NODE_ENV === 'production',
             sameSite: 'strict',

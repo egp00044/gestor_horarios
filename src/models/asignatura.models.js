@@ -20,16 +20,16 @@ const asignaturaSchema = new mongoose.Schema({
         max: 12,
     },
     dificultad: {
-        type: String,
+        type: Number,
         required: true,
         trim: true,
-        enum: ['baja', 'media', 'moderada', 'alta', 'critica'],
+        enum: [1, 2, 3, 4, 5],
     },
     cuatrimestre: {
         type: String,
         required: true,
         trim: true,
-        enum: ['primero', 'segundo', 'ambos'],
+        enum: ['1', '2', '1 & 2'],
     }
 }, {
     timestamps: true

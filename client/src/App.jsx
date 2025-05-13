@@ -7,6 +7,8 @@ import RegisterPage from "./pages/RegisterPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
 import AsignaturasIndex from "./pages/Asignaturas/Index.jsx";
 import HorariosIndex from "./pages/Horarios/Index.jsx";
+import HomePage from "./pages/HomePage.jsx";
+import ProtectedRoute from './ProtectedRoute.jsx';
 
 import "./styles/index.css";
 import "./styles/loginRegister.css";
@@ -19,22 +21,21 @@ function App() {
         <HorarioProvider> 
           <BrowserRouter>
             <Routes>
-              {/* Ruras de usuario */}
-              <Route path='/' element={<h1>Home page</h1>}/>
+              {/* Ruras de usuario "desprotegidas" */}
+              <Route path='/' element={<HomePage/>}/>
               <Route path='/login' element={<LoginPage/>}/>
               <Route path='/register' element={<RegisterPage/>}/>
+                <Route path='/asignaturas' element={<AsignaturasIndex/>}/>
 
-              {/* Ruras de tareas */}
-              <Route path='/tasks' element={<h1>Tasks page</h1>}/>
-              <Route path='/add-task' element={<h1>New taks</h1>}/>
-              <Route path='/tasks/:id' element={<h1>Home page</h1>}/>
-              <Route path='/profile' element={<h1>Profile</h1>}/>
+              <Route element={<ProtectedRoute/>}> 
+                <Route path='/profile' element={<h1>Profile</h1>}/>
 
-              {/* Ruras de asignaturas */}
-              <Route path='/asignaturas' element={<AsignaturasIndex/>}/>
+                {/* Ruras de asignaturas */}
+                <Route path='/asignaturas' element={<AsignaturasIndex/>}/>
 
-              {/* Ruras de horarios */}
-              <Route path='/horarios' element={<HorariosIndex/>}/>
+                {/* Ruras de horarios */}
+                <Route path='/horarios' element={<HorariosIndex/>}/>
+            </Route>
 
             </Routes>
           </BrowserRouter>

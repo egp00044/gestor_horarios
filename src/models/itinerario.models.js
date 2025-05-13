@@ -1,0 +1,42 @@
+import mongoose from 'mongoose'
+
+// Indico a mongoodb que es lo que voy a guardar
+const itinerarioSchema = new mongoose.Schema({
+    asignatura:{
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Asignatura',
+        required: true
+    },
+    dia: {
+        type: String,
+        required: true,
+        trim: true, 
+    },
+    hora_inicio: {
+        type: String,
+        required: true,
+        match: /^([01]\d|2[0-3]):([0-5]\d)$/, // Validación formato HH:mm
+    },
+    hora_fin: {
+        type: String,
+        required: true,
+        match: /^([01]\d|2[0-3]):([0-5]\d)$/, // Validación formato HH:mm
+    },
+    turno: {
+        type: String,
+        required: true,
+        trim: true,
+        enum: ['mañana', 'tarde'],
+    },
+    modalidad: {
+        type: String,
+        required: true,
+        trim: true,
+        enum: ['practicas', 'teoria'],
+    }
+}, {
+    timestamps: true
+})
+
+// me permite interactuar con el objeto 
+export default mongoose.model('Itinerario', itinerarioSchema)

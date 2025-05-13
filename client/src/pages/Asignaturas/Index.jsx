@@ -6,8 +6,8 @@ import { AsignaturaContext } from '../../context/AsignaturaContext';
 function AsignaturasIndex() {
   const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext);
 
-  const navigate = useNavigate();
-
+  const navigate = useNavigate(); 
+  
   useEffect(() => {
     cargarAsignaturas();
   }, []);
@@ -37,9 +37,36 @@ function AsignaturasIndex() {
       <div className='lista-asignaturas'>
           {asignaturas.map((asignatura) => (
             <div key={asignatura._id} className="caja-asignatura">
-              <div className='caja-asignatura'>
-                <strong>{asignatura.nombre}</strong> - {asignatura.creditos} créditos
+              <div className='titulo-asignatura'>
+                <strong>{asignatura.nombre}</strong>
               </div>
+              <div className='etiquetas-asignatura'>
+
+
+                <div className='etiqueta-asignatura'>
+                  <div className='texto-etiqueta-asignatura'>
+                    Curso {asignatura.curso}
+                  </div>
+                </div>
+
+                <div className='etiqueta-asignatura'>
+                  <div className='texto-etiqueta-asignatura'>
+                    Cuatri {asignatura.cuatrimestre}
+                  </div>
+                </div>
+
+                <div className='etiqueta-asignatura'>
+                  <div className='texto-etiqueta-asignatura'>
+                    Dificultad {asignatura.dificultad} / 5
+                  </div>
+                </div>
+
+
+              </div>
+              <div className='horario-asignatura'>
+                {asignatura.nombre}
+              </div>
+
             </div>
           ))}
       </div>
