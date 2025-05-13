@@ -2,6 +2,7 @@ import Itinerario from '../models/itinerario.models.js';
 import bcrypt from 'bcryptjs';
 import {createAccessToken} from '../libs/jwt.js';
 
+import mongoose from 'mongoose'; 
 /* 
     Obtengo un listado de todos los itinerarioss de el base de datos
 */ 
@@ -27,9 +28,8 @@ export const getItinerarioPorAsignatura = async (req, res) => {
     try {
         //Obtiene todos los itinerarios de la base de datos
         const itinerarios = await Itinerario.find({
-            asignatura: req.asignatura.id
-        })
-            .populate('asignatura');           // Trae todos los campos de las horarios
+            asignatura: req.params.asignaturaId
+        });        // Trae todos los campos de las horario
 
         //Devuelve la respuesta en formato JSON
         res.json(itinerarios);
@@ -46,8 +46,7 @@ export const getItinerarioPorAsignatura = async (req, res) => {
 */ 
 export const getItinerarioPorTurno = async (req, res) => {
     try {
-        const { asignaturaId } = req.params;
-        const { turno } = req.query; 
+        const { turno, asignaturaId } = req.params;
 
         // Validación básica
         if (!asignaturaId || !turno) {
@@ -57,7 +56,8 @@ export const getItinerarioPorTurno = async (req, res) => {
         // Buscar itinerarios por asignatura y turno
         const itinerarios = await Itinerario.find({
             asignatura: asignaturaId,
-        }).populate('asignatura');
+            turno: turno,
+        });
 
         res.json(itinerarios);
 
@@ -72,8 +72,7 @@ export const getItinerarioPorTurno = async (req, res) => {
 */ 
 export const getItinerarioPorModalidad = async (req, res) => {
     try {
-        const { asignaturaId } = req.params;
-        const { modalidad } = req.query; 
+        const { modalidad, asignaturaId } = req.params;
 
         // Validación básica
         if (!asignaturaId || !modalidad) {
@@ -83,7 +82,8 @@ export const getItinerarioPorModalidad = async (req, res) => {
         // Buscar itinerarios por asignatura y modalidad
         const itinerarios = await Itinerario.find({
             asignatura: asignaturaId,
-        }).populate('asignatura');
+            modalidad: modalidad,
+        });
 
         res.json(itinerarios);
 
@@ -98,8 +98,7 @@ export const getItinerarioPorModalidad = async (req, res) => {
 */ 
 export const getItinerarioPorTurnoModalidad = async (req, res) => {
     try {
-        const { asignaturaId } = req.params;
-        const { turno, modalidad } = req.query; 
+        const { turno, modalidad, asignaturaId } = req.params;
 
         // Validación básica
         if (!asignaturaId || !turno || !modalidad) {
@@ -108,8 +107,10 @@ export const getItinerarioPorTurnoModalidad = async (req, res) => {
 
         // Buscar itinerarios por asignatura, turno y modalidad
         const itinerarios = await Itinerario.find({
+            turno: turno, 
+            modalidad: modalidad,
             asignatura: asignaturaId,
-        }).populate('asignatura');
+        });
 
         res.json(itinerarios);
 
@@ -126,11 +127,21 @@ export const getItinerarioPorTurnoModalidad = async (req, res) => {
 */ 
 export const createItinerario = async (req, res) => {
     // Obtengo los datos de el nuevo Itinerario
-    const {asignatura,dia,hora_inicio,hora_fin, turno,modalidad,} = req.body;
+     const { asignatura, dia, hora_inicio, hora_fin, turno, modalidad } = req.body;
+
+    // Validación básica para asegurar que los campos no estén vacíos
+    if (!asignatura || !dia || !hora_inicio || !hora_fin || !turno || !modalidad) {
+        return res.status(400).json({ message: 'Faltan datos necesarios' });
+    }
+
+    // Verifica si el asignatura es un ObjectId válido
+    if (!mongoose.Types.ObjectId.isValid(asignatura)) {
+        return res.status(400).json({ message: 'El ID de la asignatura no es válido' });
+    }
 
     // Creo el objeto 
     const nuevoItinerario = new Itinerario({
-        asignatura: req.asignatura.id,
+        asignatura,
         dia,
         hora_inicio,
         hora_fin, 
@@ -138,11 +149,13 @@ export const createItinerario = async (req, res) => {
         modalidad
     });
     
-    // Guardo el nuevo Itinerario 
-    const guardaItinerario = await nuevoItinerario.save();
-
-    //Devuelve el respuesta en formato JSON
-    res.json(guardaItinerario); 
+    try {
+        const guardaItinerario = await nuevoItinerario.save();
+        res.json(guardaItinerario);
+    } catch (error) {
+        console.error(error);
+        res.status(500).json({ message: 'Error al guardar el itinerario' });
+    }
 };
 
 /* 
@@ -184,7 +197,7 @@ export const updateItinerario = async (req, res) => {
 export const deleteItinerario = async (req, res) => {
     // Obtiene el itinerario correspondiente al id recibido (si el hubiera)
     // Elimino el itinerario
-    const itinerario = await itinerario.findByIdAndDelete(req.params.id);
+    const itinerario = await Itinerario.findByIdAndDelete(req.params.id); // Reemplaza 'itinerario' por 'Itinerario'
 
     // En caso de no obtener el itinerario de el BBDD reportar el error
     if(!itinerario) 
@@ -192,28 +205,4 @@ export const deleteItinerario = async (req, res) => {
     
     // Devuelve el éxito de el operación
     return res.sendStatus(204);
-};
-
-export const getItinerarioFiltrado = async (req, res) => {
-    try {
-        const { asignaturaId } = req.params;
-        const { turno, modalidad } = req.query;
-
-        if (!asignaturaId) {
-            return res.status(400).json({ message: 'Falta el parámetro: asignaturaId' });
-        }
-
-        const filtro = { asignatura: asignaturaId };
-
-        if (turno) filtro.turno = turno.toLowerCase();
-        if (modalidad) filtro.modalidad = modalidad.toLowerCase();
-
-        const itinerarios = await Itinerario.find(filtro).populate('asignatura');
-
-        res.json(itinerarios);
-
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: 'Error al obtener los itinerarios' });
-    }
 };

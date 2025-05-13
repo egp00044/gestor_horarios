@@ -1,4 +1,4 @@
-import mongoose from 'mongoose'
+import mongoose from 'mongoose';
 
 // Indico a mongoodb que es lo que voy a guardar
 const itinerarioSchema = new mongoose.Schema({
