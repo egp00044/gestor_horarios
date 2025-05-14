@@ -1,7 +1,6 @@
 import {BrowserRouter, Routes, Route} from 'react-router-dom';
-import {AuthProvider} from './context/AuthContext';
-import {AsignaturaProvider} from './context/AsignaturaContext';
-import { HorarioProvider } from './context/HorarioContext';
+
+import AppProviders from './AppProviders';
 
 import RegisterPage from "./pages/RegisterPage.jsx";
 import LoginPage from "./pages/LoginPage.jsx";
@@ -16,33 +15,33 @@ import "./styles/asignatura.css";
 
 function App() {
   return (
-    <AuthProvider>
-      <AsignaturaProvider>
-        <HorarioProvider> 
-          <BrowserRouter>
-            <Routes>
-              {/* Ruras de usuario "desprotegidas" */}
-              <Route path='/' element={<HomePage/>}/>
-              <Route path='/login' element={<LoginPage/>}/>
-              <Route path='/register' element={<RegisterPage/>}/>
-                <Route path='/asignaturas' element={<AsignaturasIndex/>}/>
+    <AppProviders>
+      <BrowserRouter>
+        <Routes>
 
-              <Route element={<ProtectedRoute/>}> 
-                <Route path='/profile' element={<h1>Profile</h1>}/>
+            {/* Ruras generales de la aplicación */}
+            <Route path='/' element={<HomePage/>}/>
 
-                {/* Ruras de asignaturas */}
-                <Route path='/asignaturas' element={<AsignaturasIndex/>}/>
+            {/* Ruras de usuario */}
+            <Route path='/profile' element={<h1>Profile</h1>}/>
+            <Route path='/login' element={<LoginPage/>}/>
+            <Route path='/register' element={<RegisterPage/>}/>
 
-                {/* Ruras de horarios */}
-                <Route path='/horarios' element={<HorariosIndex/>}/>
-            </Route>
+            {/* Ruras de asignaturas */}
+            <Route path='/asignaturas' element={<AsignaturasIndex/>}/>
 
-            </Routes>
-          </BrowserRouter>
-        </HorarioProvider> 
-      </AsignaturaProvider>
-    </AuthProvider>
-  )
+            {/* Ruras de horarios */}
+            <Route path='/horarios' element={<HorariosIndex/>}/>
+
+            {/* Ruras de usuario "protegidas" */}
+            <Route element={<ProtectedRoute/>}> 
+          
+            </Route> 
+
+        </Routes>
+      </BrowserRouter>
+    </AppProviders>
+  );
 }
 
-export default App
+export default App;

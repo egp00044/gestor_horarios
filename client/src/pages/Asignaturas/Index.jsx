@@ -2,14 +2,20 @@ import React, { useContext, useEffect } from 'react';
 import {Link, useNavigate} from 'react-router-dom';
 
 import { AsignaturaContext } from '../../context/AsignaturaContext';
+import { ItinerarioContext } from '../../context/ItinerarioContext';
 
 function AsignaturasIndex() {
+  // Cargo las asignaturas
   const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext);
+
+  //Cargo los itinerarios
+  const { itinerarios, cargarItinerarios } = useContext(ItinerarioContext);
 
   const navigate = useNavigate(); 
   
   useEffect(() => {
     cargarAsignaturas();
+    cargarItinerarios();
   }, []);
 
   return (
@@ -21,10 +27,6 @@ function AsignaturasIndex() {
           <Link to="/horarios" className="enlace-individual">
               Tus horarios
           </Link>  
-
-          <button onClick={() => navigate(-1)} className="enlace-individual">
-            Volver atrás
-          </button>
         </div>
 
         <div className='titulo-vista-asignaturas'>
@@ -63,9 +65,51 @@ function AsignaturasIndex() {
 
 
               </div>
+
               <div className='horario-asignatura'>
-                {asignatura.nombre}
+                {(() => {
+                  const teMa = itinerarios.find(
+                    (it) =>
+                      it.asignatura === asignatura._id &&
+                      it.modalidad === 'teoria' &&
+                      it.turno === 'mañana'
+                  );
+                  const teTa = itinerarios.find(
+                    (it) =>
+                      it.asignatura === asignatura._id &&
+                      it.modalidad === 'teoria' &&
+                      it.turno === 'tarde'
+                  );
+                  const prMa = itinerarios.find(
+                    (it) =>
+                      it.asignatura === asignatura._id &&
+                      it.modalidad === 'practicas' &&
+                      it.turno === 'mañana'
+                  );
+                  const prTa = itinerarios.find(
+                    (it) => 
+                      it.asignatura === asignatura._id &&
+                      it.modalidad === 'practicas' &&
+                      it.turno === 'tarde'
+                  );
+
+                  if (!teMa && !teTa && !prMa && !prTa) return <p className='texto_itinerario_asignatura'>No se han encontrado horarios para esta asignatura</p>;
+
+                  // Construir strings
+                  const teoriaTurnos = [teMa && 'Mañanas', teTa && 'Tardes'].filter(Boolean).join(' y ');
+                  const practicasTurnos = [prMa && 'Mañanas', prTa && 'Tardes'].filter(Boolean).join(' y ');
+
+                  return (
+                    <div>
+                      <p><strong>Horario:</strong></p>
+                      {teoriaTurnos && <p>Teoría: {teoriaTurnos}</p>}
+                      {practicasTurnos && <p>Prácticas: {practicasTurnos}</p>}
+                    </div>
+                  );
+
+                })()}
               </div>
+
 
             </div>
           ))}

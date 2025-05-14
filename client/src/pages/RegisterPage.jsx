@@ -21,7 +21,7 @@ function RegisterPage() {
     const navigate = useNavigate();
 
     useEffect(() => {
-        if (isAuthenticated) navigate('/asignaturas');
+        if (isAuthenticated) navigate('/');
     }, [isAuthenticated, navigate]);
 
     const onSubmit = handleSubmit(async (values) => {

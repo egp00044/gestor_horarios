@@ -3,9 +3,8 @@
 @tailwind utilities;
 
 body{
-    background-color: #DCD2C6   
-    ;
-    color: white;
+    background-color: #DCD2C6   ;
+    color: rgb(0, 0, 0);
 }
 
 .enlaces {
