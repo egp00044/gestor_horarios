@@ -5,25 +5,121 @@
 /* ========================
    ESTILOS DE LAS VISTAS DE HORARIO
    ======================== */
-    
+  
+/* Estilos generales */
+.contenedor-principal-horario {
+  display: flex;
+  flex-direction: column;
+  padding: 2rem;
+  width: 100%;
+  min-height: 100vh;
+  background-color: #e0cfbb;
+  gap: 2.5rem;
+  box-sizing: border-box;
+}
 
-.matriz-horario{
-    background-color: rgb(216, 0, 36);
+.horario-enlaces {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  display: flex;
+  gap: 1rem;
+}
+
+.enlace-individual {
+  background-color: #881337;
+  color: white;
+  padding: 0.5rem 1rem;
+  text-decoration: none;
+  border-radius: 8px;
+  font-weight: bold;
+  transition: background-color 0.3s;
+}
+
+.enlace-individual:hover {
+  background-color: #701a32;
+}
+
+.cabecera-horario-usuario h2 {
+  font-size: 1.8rem;
+  color: #4b1e1e;
+  margin-bottom: 0.5rem;
+}
+
+.cabecera-horario-usuario p {
+  font-size: 1.1rem;
+  color: #333;
+}
+
+.listado-horarios {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+/* Cuando no hay horarios */
+.sin-horarios {
+  background-color: white;
+  padding: 2rem;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px; /* Ahora sí se aplica */
+}
+
+.btn-crear-horario {
+  background-color: #166534;
+  color: white;
+  padding: 0.75rem 1.5rem;
+  font-weight: bold;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: background-color 0.3s;
+}
+
+.btn-crear-horario:hover {
+  background-color: #14532d;
+}
+
+/* Tarjetas de horarios */
+.caja-horario {
+  background-color: white;
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+}
+
+.cabecera-horario {
+  font-size: 1.3rem;
+  font-weight: bold;
+  margin-bottom: 1rem;
+  color: #9f1239;
+}
+
+.matriz-horario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
 }
 
 .fila-horario {
-  display: flex;              /* Coloca los elementos hijos en fila */
-  gap: 0.5rem;                /* Espacio entre celdas */
-  margin-bottom: 0.5rem;      /* Margen inferior entre filas */
+  display: flex;
+  gap: 0.5rem;
 }
 
 .celda-horario {
-  flex: 1;                    /* Cada celda ocupa el mismo espacio disponible */
-  height: 60px;               /* Altura de cada celda */
-  background-color: #571919;  /* Color de fondo gris claro */
-  border: 1px solid #ccc;     /* Borde gris claro */
-  border-radius: 6px;         /* Bordes redondeados */
-  display: flex;              /* Para centrar el contenido internamente */
-  align-items: center;        /* Centra verticalmente el contenido */
-  justify-content: center;    /* Centra horizontalmente el contenido */
+  flex: 1;
+  height: 60px;
+  background-color: #571919;
+  color: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-weight: bold;
 }

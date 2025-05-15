@@ -12,6 +12,7 @@ import ProtectedRoute from './ProtectedRoute.jsx';
 import "./styles/index.css";
 import "./styles/loginRegister.css";
 import "./styles/asignatura.css";
+import "./styles/horario.css";
 
 function App() {
   return (
@@ -32,7 +33,6 @@ function App() {
 
             {/* Ruras de horarios */}
             <Route path='/horarios' element={<HorariosIndex/>}/>
-
             {/* Ruras de usuario "protegidas" */}
             <Route element={<ProtectedRoute/>}> 
           

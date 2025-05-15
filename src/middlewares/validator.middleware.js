@@ -9,4 +9,5 @@ export const validateSchema = (schema) => (req, res, next) => {
             .status(400)
             .json(error.errors.map((err) => err.message)); 
     }
-}
+};
+

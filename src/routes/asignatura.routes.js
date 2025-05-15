@@ -1,5 +1,6 @@
 import {Router} from "express";
-import { authRequired } from "../middlewares/validateToken.js";
+import { authRequired, requireAdmin } from "../middlewares/validateToken.js";
+
 import {
     getAsignaturas,
     createAsignatura,
@@ -11,9 +12,9 @@ import {
 const router = Router();
 
 router.get('/asignaturas', getAsignaturas);
-router.post('/asignatura', authRequired, createAsignatura);
+router.post('/asignatura', requireAdmin, createAsignatura);
 router.get('/asignatura/:id', getAsignatura);
-router.put('/asignatura/:id', authRequired, updateAsignatura);
-router.delete('/asignatura/:id', authRequired, deleteAsignatura);
+router.put('/asignatura/:id', requireAdmin, updateAsignatura);
+router.delete('/asignatura/:id', requireAdmin, deleteAsignatura);
 
 export default router;

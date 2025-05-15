@@ -12,7 +12,7 @@ export const useHorario  = () => {
   }
   return context;
 };
-
+ 
 // Proveedor del contexto
 export const HorarioProvider = ({ children }) => {
     const [horarios, setHorarios] = useState(null); 
