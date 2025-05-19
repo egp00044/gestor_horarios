@@ -1,5 +1,5 @@
 import {Router} from "express";
-import { authRequired } from "../middlewares/validateToken.js";
+import { authRequired, verifyTokenOpcional } from "../middlewares/validateToken.js";
 import {
     getHorarios,
     getHorariosPorUsuario,
@@ -13,7 +13,7 @@ const router = Router();
 
 router.get('/horarios', getHorarios); // deberia ser una ruta protegida pero no guarda la info en la vista asi que lo dejamos asi por ahora
 router.get('/horarios/usuario', authRequired, getHorariosPorUsuario);
-router.post('/crearHorario', authRequired, createHorario);
+router.post('/crearHorario', verifyTokenOpcional, createHorario);
 router.get('/horario/:id', authRequired ,getHorario);
 router.put('/horario/:id', authRequired, updateHorario);
 router.delete('/horario/:id', authRequired, deleteHorario);

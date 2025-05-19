@@ -37,7 +37,7 @@ function HorariosIndex() {
               Ver asignaturas
             </button>
 
-            <button onClick={() => navigate('/crear-horario')} className="btn-crear-horario">
+            <button onClick={() => navigate('/crearHorarios')} className="btn-crear-horario">
               Crear nuevo horario
             </button>
 
@@ -57,6 +57,10 @@ function HorariosIndex() {
                     <div className="horario-enlaces">
                       <Link to="/asignaturas" className="enlace-individual">
                         Asignaturas
+                      </Link>
+
+                      <Link to="/crearHorarios" className="enlace-individual">
+                        Crear nuevo horario
                       </Link>
 
                       <Link to="/asignaturas" className="enlace-individual">

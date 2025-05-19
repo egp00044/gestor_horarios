@@ -51,27 +51,32 @@ export const getHorariosPorUsuario = async (req, res) => {
     Crea un nuevo horario con los datos recibidos
 */ 
 export const createHorario = async (req, res) => {
-    try {
-        // Obtengo los datos del nuevo horario
-        const {nombre,asignaturas} = req.body;
+  try {
+    console.log("BODY RECIBIDO:", req.body);
 
-        // Creo el objeto 
-        const nuevoHorario = new Horario({
-            nombre,
-            asignaturas,
-            user: req.user.id
-        });
-        
-        // Guardo el nuevo horario 
-        const guardoHorario = await nuevoHorario.save();
+    const { nombre, user, asignaturas } = req.body;
 
-        //Devuelve la respuesta en formato JSON
-        res.json(nuevoHorario); 
-    } catch (error) {
-        console.error(error);
-        res.status(500).json({ message: 'Error al crear el horario' });
+    if (!asignaturas || !Array.isArray(asignaturas) || asignaturas.length === 0) {
+      return res.status(400).json({ message: "Debes enviar al menos una asignatura" });
     }
+
+    const userId = req.user ? req.user.id : user || null;
+
+    const nuevoHorario = new Horario({
+        nombre: nombre || 'Horario sin nombre',
+        asignaturas,
+        user: userId  // Si no hay usuario, queda como undefined
+    });
+
+    const horarioCreado = await Horario.create(nuevoHorario);
+    res.json(horarioCreado);
+
+  } catch (error) {
+    console.error("Error al crear el horario:", error);
+    res.status(500).json({ message: 'Error al crear el horario' });
+  }
 };
+
 
 /* 
     Obtengo un único horario a partir del id recibido
