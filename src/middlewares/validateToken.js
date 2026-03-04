@@ -20,22 +20,23 @@ export const authRequired = (req, res, next) => {
 };
 
 export const verifyTokenOpcional = (req, res, next) => {
-  const authHeader = req.headers['authorization'];
+  const { token } = req.cookies;
 
-  if (authHeader) {
-    const token = authHeader.split(' ')[1];
-
-    try {
-      const decoded = jwt.verify(token, process.env.JWT_SECRET);
-      req.user = decoded;
-    } catch (error) {
-      console.log("Token inválido:", error.message);
-      // No detenemos la petición si el token es inválido
-      req.user = null;
-    }
+  if (!token) {
+    req.user = null; // no hay token, usuario invitado
+    return next();
   }
 
-  next();
+  jwt.verify(token, TOKEN_SECRET, (err, user) => {
+    if (err) {
+      console.log("Token inválido:", err.message);
+      req.user = null;
+      return next(); // sigue como invitado
+    }
+
+    req.user = user; // ← aquí guardamos el usuario autenticado
+    next();
+  });
 };
 
 // cuando cree un usuario root: las asignaturas solo pueden ser editadas por él 

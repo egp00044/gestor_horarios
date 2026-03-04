@@ -1,7 +1,7 @@
-export const validateSchema = (schema) => (req, res, next) => {
+export const validateSchema = (schema) => async (req, res, next) => {
     try{
         // Validación del schema
-        schema.parse(req.body);
+        await schema.parseAsync(req.body);
         next(); // Si la validación pasa, continua con el siguiente middleware
     }catch(error){
         // Si hay un error, devuelve una respuesta con el código 400 y los mensajes de error

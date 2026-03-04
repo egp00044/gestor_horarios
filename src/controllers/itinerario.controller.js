@@ -1,4 +1,5 @@
 import Itinerario from '../models/itinerario.models.js';
+import Horario from '../models/horario.models.js';
 import bcrypt from 'bcryptjs';
 import {createAccessToken} from '../libs/jwt.js';
 
@@ -40,6 +41,42 @@ export const getItinerarioPorAsignatura = async (req, res) => {
         res.status(500).json({ message: 'Error al obtener los itinerarios' });
     }
 };
+
+
+    /* 
+        Obtengo un listado de todos los itinerarios de una horario 
+    */ 
+    export const getItinerariosPorHorario = async (req, res) => {
+        try {
+            // Obtengo el horario recibido 
+            const { horarioId } = req.params;
+            const horario  = await Horario.findById(horarioId);
+            if (!horario) {
+                return res.status(404).json({ message: 'Horario no encontrado' });
+            }
+
+            // Extraigo los ids de las asignaturas que componen el horario
+            const asignaturaIds = horario.asignaturas.map(asig => asig._id);
+            if (!asignaturaIds || asignaturaIds.length === 0){
+                return res.status(404).json({ message: 'Asignaturas no encontradas' });
+            }
+
+            //Obtiene todos los itinerarios de la base de datos
+            const itinerarios = await Itinerario.find({
+                asignatura:{ $in: asignaturaIds }
+            }).populate('asignatura'); 
+
+            //Devuelve la respuesta en formato JSON
+            res.json(itinerarios);
+
+        } catch (error) {
+            // Manejo de errores si ocurre algo con la base de datos
+            console.error(error);
+            res.status(500).json({ message: 'Error al obtener los itinerarios' });
+        }
+    };
+
+
 
 /* 
     Obtengo un listado del itinerario por asignatura y turno 

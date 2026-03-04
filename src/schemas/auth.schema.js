@@ -51,8 +51,8 @@ export const horarioSchema = z.object({
   asignaturas: z.array(z.string().uuid({ message: 'Las asignaturas deben ser identificadores válidos' })).nonempty({ message: 'Debe tener al menos una asignatura' }),
 
   user: z
-    .string({ required_error: 'El ID de usuario es requerido' })
-    .uuid({ message: 'El ID de usuario debe ser un identificador válido' }), 
+  .string({ required_error: 'El ID de usuario es requerido' })
+  .uuid({ message: 'El ID de usuario debe ser un identificador válido' }), 
 });
 
   

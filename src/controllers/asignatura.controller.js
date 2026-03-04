@@ -1,4 +1,3 @@
-
 import Asignatura from '../models/asignatura.models.js';
 import bcrypt from 'bcryptjs';
 import {createAccessToken} from '../libs/jwt.js';
@@ -58,6 +57,19 @@ export const getAsignatura = async (req, res) => {
 
     //Devuelve la respuesta en formato JSON
     res.json(asignatura);
+};
+
+/*
+    Obtengo todas las asignaturas asociadas a un horario dado
+*/
+export const getAsignaturasPorHorario = async (req, res) => {
+    try{
+        const horarios = await Horario.find()
+            .populate('asignaturas') 
+            res.json(horarios);
+    } catch (error) {
+    res.status(500).json({ message: 'Error al obtener horarios' });
+    }
 };
 
 /* 

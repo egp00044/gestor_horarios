@@ -7,6 +7,11 @@ const itinerarioSchema = new mongoose.Schema({
         ref: 'Asignatura',
         required: true
     },
+    nombre_asignatura: {
+        type: String,
+        required: true,
+        trim: true, 
+    },
     dia: {
         type: String,
         required: true,

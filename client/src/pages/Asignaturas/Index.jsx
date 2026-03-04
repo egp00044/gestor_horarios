@@ -3,6 +3,7 @@ import { Link, useNavigate} from 'react-router-dom';
 
 import { AsignaturaContext } from '../../context/AsignaturaContext';
 import { ItinerarioContext } from '../../context/ItinerarioContext';
+import { useAuth } from '../../context/AuthContext';
 
 function AsignaturasIndex() {
   // Cargo las asignaturas
@@ -10,6 +11,10 @@ function AsignaturasIndex() {
 
   //Cargo los itinerarios
   const { itinerarios, cargarItinerarios } = useContext(ItinerarioContext);
+
+  // cargo el usuario registrado si lo estuviera
+  const { user, isAuthenticated } = useAuth();
+  
 
   const navigate = useNavigate(); 
   
@@ -23,10 +28,26 @@ function AsignaturasIndex() {
 
       <div className='cabecera-asignaturas'>
       
-        <div className='enlaces'>
-          <Link to="/horarios" className="enlace-individual">
-              Tus horarios
+        <div className='enlaces-asignaturas'>
+
+          <Link to="/" className="enlace-individual">
+              Inicio
           </Link>  
+
+          {!isAuthenticated && (
+              <>
+
+                 <Link to="/login" className="enlace-individual">
+                    Inicio de sesión
+                  </Link>
+
+                  <Link to="/register" className="enlace-individual">
+                    Registrarte
+                  </Link>
+            
+              </>
+          )}
+
         </div>
 
         <div className='titulo-vista-asignaturas'>
@@ -39,9 +60,11 @@ function AsignaturasIndex() {
       <div className='lista-asignaturas'>
           {asignaturas.map((asignatura) => (
             <div key={asignatura._id} className="caja-asignatura">
+
               <div className='titulo-asignatura'>
                 <strong>{asignatura.nombre}</strong>
               </div>
+
               <div className='etiquetas-asignatura'>
 
 

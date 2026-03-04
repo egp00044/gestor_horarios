@@ -1,5 +1,6 @@
 
 import Horario from '../models/horario.models.js';
+import User from '../models/user.models.js';
 import Asignatura from '../models/asignatura.models.js';
 import bcrypt from 'bcryptjs';
 import {createAccessToken} from '../libs/jwt.js';
@@ -54,18 +55,33 @@ export const createHorario = async (req, res) => {
   try {
     console.log("BODY RECIBIDO:", req.body);
 
-    const { nombre, user, asignaturas } = req.body;
+    const { nombre, asignaturas } = req.body;
 
     if (!asignaturas || !Array.isArray(asignaturas) || asignaturas.length === 0) {
       return res.status(400).json({ message: "Debes enviar al menos una asignatura" });
     }
 
-    const userId = req.user ? req.user.id : user || null;
+    let userId;
+
+    if( req.user ){ 
+         console.log("USUARIO DECODIFICADO:", req.user);
+        //Usuario logeado
+        userId = req.user.id; 
+    }else{
+        console.log("INVITADO");
+        //Usuario no logueado -> invitado 
+        const invitado = await User.findOne({ role: 'invitado' });
+        console.log(" - USUARIO DECODIFICADO", invitado);
+        if (!invitado) {
+            return res.status(500).json({ message: 'No hay usuario invitado disponible' });
+        }
+        userId = invitado.id;
+    }
 
     const nuevoHorario = new Horario({
         nombre: nombre || 'Horario sin nombre',
         asignaturas,
-        user: userId  // Si no hay usuario, queda como undefined
+        user: userId,
     });
 
     const horarioCreado = await Horario.create(nuevoHorario);

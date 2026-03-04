@@ -2,14 +2,13 @@ import axios from 'axios';
 
 const API = 'http://localhost:3000/api';
 
-export const horarioListRequest = () => axios.get(`${API}/horarios`);
+//Siempre envía las cookies del dominio del backend en las peticiones
+//sin esto las cookies no se incluirián en las peticiones y el backend no podría leerlas
+axios.defaults.withCredentials = true;
+
+export const horarioListRequest = () => 
+  axios.get(`${API}/horarios`, { withCredentials: true });
 
 export const crearHorarioRequest = async (datos) => {
-  const token = localStorage.getItem('token'); 
-
-  const config = token
-    ? { headers: { Authorization: `Bearer ${token}` } }
-    : {};
-
-  return axios.post(`${API}/crearHorario`, datos, config);
+  return axios.post(`${API}/crearHorario`, datos, { withCredentials: true });
 };

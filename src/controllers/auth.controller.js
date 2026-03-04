@@ -1,33 +1,33 @@
 
 import User from '../models/user.models.js';
+import jwt from "jsonwebtoken";
 import bcrypt from 'bcryptjs';
+import { TOKEN_SECRET } from "../config.js";
 import {createAccessToken} from '../libs/jwt.js';
 
 export const register = async (req, res) => {
-    const {email, password, username} = req.body
-    const errors = [];
-
     try{
 
+        const {email, password, username} = req.body
+
         const userFoundByEmail = await User.findOne({email});
-        if(userFoundByEmail){
-            errors.push("El correo ya está en uso");
-        }
+        if (userFoundByEmail)
+            return res.status(400).json({
+            message: ["El correo ya está en uso"],
+        });
+
 
         const userFoundByUsername = await User.findOne({username});
-        if(userFoundByUsername){
-            errors.push("El usuario ya está en uso");
-        }
+        if(userFoundByUsername)
+            return res.status(400).json({
+            message: ["El usuario ya está en uso"],
+        });
 
-        if (password.length < 6) {
-            errors.push("La contraseña debe tener al menos 6 caracteres");
-        }
 
-        // Si hay errores, devuélvelos todos
-        if (errors.length > 0) {
-            return res.status(400).json(errors);
-        }
-        
+        if (password.length < 6) 
+             return res.status(400).json({
+            message: ["La contraseña debe tener al menos 6 caracteres"],
+        });
 
         // encriptamos el hash
         const passwordHash = await bcrypt.hash(password, 10)
@@ -47,12 +47,9 @@ export const register = async (req, res) => {
 
         // envio la repuesta
         res.cookie('token', token, {
-            sameSite: 'none', // Para permitir cookies cross-site
-            secure: 'true', // Solo en producción
-            httpOnly: true, // Hace que la cookie sea inaccesible a JavaScript
-            // Si es producción, debe ser 'Strict' para la seguridad
-            // En desarrollo puede estar en 'Lax' o 'Strict' dependiendo de tus necesidades
-            sameSite: 'Strict', 
+            httpOnly: process.env.NODE_ENV !== "development",
+            secure: true,
+            sameSite: "none",
         });
         
         res.json({
@@ -61,21 +58,21 @@ export const register = async (req, res) => {
             email : userSaved.email,
             createdAt: userSaved.createdAt,
             updateAt: userSaved.updatedAt,
-        })
+        });
 
     }catch(error){
         res.status(500).json({message: error.message});
     }
-}
+};
 
 export const login = async (req, res) => {
-    const { username, password } = req.body;
 
     try {
+        const { username, password } = req.body;
         const userFound = await User.findOne({ username });
+
         if (!userFound){
             return res.status(400).json(["Usuario incorrecto"]);
-
         }
 
         const isMatch = await bcrypt.compare(password, userFound.password);
@@ -83,13 +80,12 @@ export const login = async (req, res) => {
             return res.status(400).json(["Contraseña incorrecta"]);
         }
 
-        const token = await createAccessToken({ id: userFound._id });
+        const token = await createAccessToken({ id: userFound._id,  username: userFound.username, });
 
         res.cookie('token', token, {
-            sameSite: 'none',
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
+            httpOnly: process.env.NODE_ENV !== "development",
+            secure: true,
+            sameSite: "none",
         });
 
         res.json({
@@ -106,8 +102,29 @@ export const login = async (req, res) => {
 };
 
 
+export const verifyToken = async (req, res) => {
+    const { token } = req.cookies;
+    if (!token) return res.send(false);
+
+    jwt.verify(token, TOKEN_SECRET, async (error, user) => {
+        if (error) return res.sendStatus(401);
+
+        const userFound = await User.findById(user.id);
+        if (!userFound) return res.sendStatus(401);
+
+        return res.json({
+        id: userFound._id,
+        username: userFound.username,
+        email: userFound.email,
+        });
+    });
+};
+
+
 export const logout = (req, res) => {
     res.cookie('token', "", {
+        httpOnly: true,
+        secure: true,
         expires: new Date(0)
     });
     return res.sendStatus(200);

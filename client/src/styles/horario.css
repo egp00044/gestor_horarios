@@ -9,25 +9,43 @@
 /* Estilos generales */
 .contenedor-principal-horario {
   display: flex;
-  flex-direction: column;
-  padding: 2rem;
+  flex-direction: column;     /* Alineación en filas (horizontal) */
+  flex-wrap: nowrap;         /* Permite que los elementos se envuelvan en varias filas si no caben */
+  padding: 1rem;
   width: 100%;
-  min-height: 100vh;
-  background-color: #e0cfbb;
-  gap: 2.5rem;
-  box-sizing: border-box;
+  min-height: 100%;
+  background-color:#e0cfbb;
+  gap: 20px; /* espacio entre cabecera y lista */
+
 }
 
-.horario-enlaces {
-  position: absolute;
-  top: 1rem;
-  left: 1rem;
+.cabecera-horario {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin-bottom: 2rem;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 1rem; /* Ayuda con el espaciado */
+  color: #A86834;
+}
+
+.titulo-vista-horarios {
+  flex: 1;
+  text-align: center;
+  color: #A86834;
+  font-weight: bold;
+  font-size: 2rem;
+}
+
+.enlaces-horario {
   display: flex;
   gap: 1rem;
 }
 
 .enlace-individual {
-  background-color: #881337;
+  background-color: #A86834;
   color: white;
   padding: 0.5rem 1rem;
   text-decoration: none;
@@ -35,20 +53,9 @@
   font-weight: bold;
   transition: background-color 0.3s;
 }
-
 .enlace-individual:hover {
-  background-color: #701a32;
-}
-
-.cabecera-horario-usuario h2 {
-  font-size: 1.8rem;
-  color: #4b1e1e;
-  margin-bottom: 0.5rem;
-}
-
-.cabecera-horario-usuario p {
-  font-size: 1.1rem;
-  color: #333;
+  color: #A86834;
+  background-color: #ffcfa7;
 }
 
 .listado-horarios {
@@ -70,35 +77,18 @@
   gap: 10px; /* Ahora sí se aplica */
 }
 
-.btn-crear-horario {
-  background-color: #166534;
-  color: white;
-  padding: 0.75rem 1.5rem;
-  font-weight: bold;
-  border-radius: 8px;
-  border: none;
-  cursor: pointer;
-  margin-top: 1rem;
-  transition: background-color 0.3s;
-}
-
-.btn-crear-horario:hover {
-  background-color: #14532d;
-}
-
 /* Tarjetas de horarios */
 .caja-horario {
-  background-color: white;
+  background-color: rgba(168, 104, 52, 0.5);
   padding: 1.5rem;
   border-radius: 12px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 }
 
-.cabecera-horario {
-  font-size: 1.3rem;
+.titulo-horario-individual{
+  color: #A86834;
   font-weight: bold;
-  margin-bottom: 1rem;
-  color: #9f1239;
+  font-size: 1.8rem;
 }
 
 .matriz-horario {
@@ -115,11 +105,74 @@
 .celda-horario {
   flex: 1;
   height: 60px;
-  background-color: #571919;
+  background-color: #A86834;
   color: white;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 6px;
   font-weight: bold;
+}
+
+.formulario-creacion-horario{
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; 
+  gap: 1rem;
+  margin: 0.5rem 0;
+}
+
+.cabecera-titulo-horario{
+  display: flex;
+  gap: 10px;
+}
+
+.intup-nombre-horario{
+  width: 275px;
+  padding: 0.4rem;  
+  font-size: 0.9rem;
+  border: 1px solid #f5be91;
+  border-radius: 4px;
+  background-color: #fff7f1;
+}
+
+.texto-titulo-creacion-horario {
+  width: 100%;              /* Ocupa todo el ancho del contenedor */
+  font-weight: bold;
+  color: #A86834;
+  font-size: 1.5rem;
+}
+
+.listado-asignaturas-creacion-horario{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;     
+  color: rgba(168, 104, 52, 0.5);
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  gap: 1rem;
+  width: 100%; 
+}
+
+.caja-asignatura-creacion-horario {
+  padding: 10px 10px 30px 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  font-family: 'Inria Sans', sans-serif;
+  flex: 0 1 15%; /* No crecer más de 30%, pero sí poder reducirse */
+  background-color: #A86834;
+  color: white;
+  display: flex; 
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-weight: bold;
+
+  box-sizing: border-box;
+  height: auto;
+}
+.caja-asignatura-creacion-horario.seleccionada {
+  background-color: #df7620; /* verde o el color que prefieras */
+  color: white;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }

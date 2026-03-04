@@ -16,34 +16,34 @@
   width: 100%;
   min-height: 100%;
   background-color:#e0cfbb;
-  gap: 2.5rem; /* espacio entre cabecera y lista */
+  gap: 20px; /* espacio entre cabecera y lista */
 
 }
 
-/* Cabecera con título centrado y enlaces a la izquierda */
 .cabecera-asignaturas {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  position: relative;
   width: 100%;
   margin-bottom: 2rem;
   flex-wrap: wrap;
+  gap: 10px;
+  padding: 1rem; /* Ayuda con el espaciado */
 }
 
-.titulo-vista-asignaturas{
+.titulo-vista-asignaturas {
   flex: 1;
   text-align: center;
-  color: #DCD2C6;
+  color: #A86834;
+  font-weight: bold;
   font-size: 1.5rem;
 }
 
-.enlaces {
-  position: absolute;
-  left: 0;
+.enlaces-asignaturas {
   display: flex;
   gap: 1rem;
 }
+
 
 .lista-asignaturas {
   display: flex;
