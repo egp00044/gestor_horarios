@@ -27,12 +27,13 @@ function HorariosIndex() {
 
     if (loading) return; // Si el AuthContext todavía está verificando el token, no hacemos nada
 
-    if (isAuthenticated) {
-      cargarHorarios();
-      cargarAsignaturas();
-      cargarItinerarios();
-      setHorarioInvitado(null); // limpia el invitado si ya está autenticado
-    } else {
+    cargarHorarios();
+    cargarAsignaturas();
+    cargarItinerarios();
+    //setHorarioInvitado(null); // limpia el invitado si ya está autenticado
+
+
+    if (!isAuthenticated) {
       const local = localStorage.getItem("horarioInvitado");
       if (local) {
         setHorarioInvitado(JSON.parse(local));
@@ -46,11 +47,12 @@ function HorariosIndex() {
   }
 
   // Filtrar los horarios del usuario actual
-  const ID_INVITADO = "68259e502ae41ed97e4a05c8";
   //const idUsuario = isAuthenticated && user?.id ? user.id : ID_INVITADO;
-  const idUsuario = isAuthenticated && (user?.id || user?._id) ? (user.id || user._id) : ID_INVITADO;
-  const horariosUsuario = horarios?.filter(h => h.user?._id === idUsuario) || [];
+ // const idUsuario = isAuthenticated && (user?.id || user?._id) ? (user.id || user._id) : ID_INVITADO;
+  //const horariosUsuario = horarios?.filter(h => h.user?._id === idUsuario) || [];
+  const horariosUsuario = horarios;
   
+
   const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
   const horas = ['08:30-09:30', '09:30-10:30', '10:30-11:30', '12:30-13:30', '13:30-14:30', '14:30-15:30',
      '15:30-16:30', '16:30-17:30', '17:30-18:30', '18:30-19:30', '19:30-20:30', '20:30-21:30'];

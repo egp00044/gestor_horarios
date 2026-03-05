@@ -32,8 +32,16 @@ export const HorarioProvider = ({ children }) => {
       const horarioCreado = response.data;
 
       if (!isAuthenticated) {
-        localStorage.setItem('horarioInvitado', JSON.stringify(horarioCreado));
-      }
+        // 1. Guardamos en el "disco duro" del navegador
+       localStorage.setItem('horarioInvitado', JSON.stringify(horarioCreado));
+      
+        // 2. IMPORTANTE: Actualiza el estado de horarios en tu Contexto
+        // Suponiendo que tienes un [horarios, setHorarios] = useState([])
+        setHorarios([horarioCreado]); 
+      
+        alert("Horario de invitado guardado en este navegador.");      
+    }
+
 
       alert("Horario creado correctamente.");
       navigate('/horarios');

@@ -3,7 +3,7 @@ import { Link,  useNavigate } from 'react-router-dom';
 
 import { AsignaturaContext } from '../../context/AsignaturaContext';
 import { useAuth } from '../../context/AuthContext';
-import { horarioListRequest, crearHorarioRequest } from '../../api/horario'; 
+import { horarioListRequest, crearHorarioRequest } from '../../api/horario';  
 
 function CrearHorario() {
   const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext);

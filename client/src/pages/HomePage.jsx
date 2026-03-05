@@ -4,7 +4,7 @@ import {Link, useNavigate} from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function HomePage(){
-    const { isAuthenticated, loading, user } = useAuth();
+    const { isAuthenticated, loading, user , logout} = useAuth();
 
     // BLOQUEO ESENCIAL: Si está verificando el token, no renderices nada (o un spinner)
     if (loading) return null;
@@ -24,12 +24,18 @@ function HomePage(){
                 </>
               ) : (
                   <> 
-                    <button 
-                      onClick={() => logout()} 
-                      className="enlace-individual"
-                    >
-                      Cerrar sesión 
-                    </button>
+
+                  {/* Usamos un Link pero capturamos el click para ejecutar la lógica */}
+                  <Link 
+                    to="/" 
+                    className="enlace-individual" 
+                    onClick={() => {
+                      logout();
+                    }}
+                  >
+                    Cerrar sesión 
+                  </Link>
+
                   </>
               )}
                 

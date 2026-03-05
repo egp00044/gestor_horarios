@@ -120,18 +120,23 @@ export const login = async (req, res) => {
 
 export const verifyToken = async (req, res) => {
     const { token } = req.cookies;
-    if (!token) return res.send(false);
+    if (!token) return res.status(401).json({ message: "No autorizado" });
 
     jwt.verify(token, TOKEN_SECRET, async (error, user) => {
-        if (error) return res.sendStatus(401);
+        if (!token) return res.status(401).json({ message: "No autorizado" });
 
         const userFound = await User.findById(user.id);
-        if (!userFound) return res.sendStatus(401);
+        
+        // Si el usuario fue eliminado, userFound será null
+        if (!userFound) {
+            return res.status(401).json({ message: "El usuario ya no existe" });
+        }
 
+        // Si existe, devolvemos los datos reales de la BD
         return res.json({
-        id: userFound._id,
-        username: userFound.username,
-        email: userFound.email,
+            id: userFound._id,
+            username: userFound.username,
+            email: userFound.email,
         });
     });
 };
@@ -148,8 +153,10 @@ export const logout = (req, res) => {
         // Lax es ideal para desarrollo en localhost
         sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
         
-        // Opcional: añade un tiempo de vida (ej. 1 día)
-        maxAge: 24 * 60 * 60 * 1000
+        // CAMBIO CLAVE: Fecha en el pasado para que el navegador la borre YA
+        expires: new Date(0), 
+        
+        // Eliminamos maxAge porque queremos que muera, no que dure un día
     });
     return res.sendStatus(200);
 };

@@ -10,10 +10,27 @@ import {createAccessToken} from '../libs/jwt.js';
 */ 
 export const getHorarios = async (req, res) => {
     try {
+        let userId;
+
+        console.log("Usuario detectado:", req.user); // Aquí DEBE aparecer el objeto si el middleware hizo su trabajo
+
+        if (req.user) {
+            // Caso 1: Usuario registrado (usamos el ID de su token)
+            userId = req.user.id;
+            console.log("Id del usuario:", userId); // Aquí DEBE aparecer el objeto si el middleware hizo su trabajo
+
+        } else {
+            // Caso 2: Usuario invitado (buscamos el ID del usuario maestro 'invitado')
+            const invitado = await User.findOne({ role: 'invitado' });
+            if (!invitado) return res.status(200).json([]); 
+            userId = invitado._id;
+        }
+            
         //Obtiene todos los horarios de la base de datos
-        const horarios = await Horario.find()
-            .populate('user', 'username email') // Trae solo username y email del usuario
-            .populate('asignaturas');           // Trae todos los campos de las horarios
+        const horarios = await Horario.find({ user: userId }).populate('user');
+
+        console.log("Horarios del usuario:", horarios); // Aquí DEBE aparecer el objeto si el middleware hizo su trabajo
+
 
         //Devuelve la respuesta en formato JSON
         res.json(horarios);
@@ -75,7 +92,7 @@ export const createHorario = async (req, res) => {
         if (!invitado) {
             return res.status(500).json({ message: 'No hay usuario invitado disponible' });
         }
-        userId = invitado.id;
+        userId = invitado._id;
     }
 
     const nuevoHorario = new Horario({

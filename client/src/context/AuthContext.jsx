@@ -59,9 +59,18 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = async (user) => {
-    Cookies.remove("token");
-    setUser(null);
-    setIsAuthenticated(false);
+    try{
+
+      // 1. Le pedimos al backend que limpie la cookie httpOnly
+      await logoutRequest();
+
+      // 2. Limpiamos el estado de React
+      setUser(null);
+      setIsAuthenticated(false);
+
+    }catch (error) {
+      console.error("Error al cerrar sesión:", error);
+    }
   };
 
 

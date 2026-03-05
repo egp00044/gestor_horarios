@@ -22,7 +22,7 @@ app.use(
 
 app.use(morgan('dev'));
 app.use(express.json());
-app.use(cookieParser());
+app.use(cookieParser()); 
 
 // Rutas API
 app.use("/api", authRoutes);
