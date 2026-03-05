@@ -2,6 +2,7 @@ import jwt from 'jsonwebtoken';
 import { TOKEN_SECRET } from '../config.js';
 
 export const authRequired = (req, res, next) => {
+  try{
     const { token } = req.cookies;
 
     if (!token) {
@@ -16,27 +17,36 @@ export const authRequired = (req, res, next) => {
         next(); 
     });
 
-    
+  }catch (error){
+    return res.status(500).json({ message: error.message });
+  } 
 };
 
 export const verifyTokenOpcional = (req, res, next) => {
-  const { token } = req.cookies;
 
-  if (!token) {
-    req.user = null; // no hay token, usuario invitado
-    return next();
-  }
+  try{
+      
+    const { token } = req.cookies;
 
-  jwt.verify(token, TOKEN_SECRET, (err, user) => {
-    if (err) {
-      console.log("Token inválido:", err.message);
-      req.user = null;
-      return next(); // sigue como invitado
+    if (!token) {
+      req.user = null; // no hay token, usuario invitado
+      return next();
     }
 
-    req.user = user; // ← aquí guardamos el usuario autenticado
-    next();
-  });
+    jwt.verify(token, TOKEN_SECRET, (err, user) => {
+      if (err) {
+        console.log("Token inválido:", err.message);
+        req.user = null;
+        return next(); // sigue como invitado
+      }
+
+      req.user = user; // ← aquí guardamos el usuario autenticado
+      next();
+    });
+
+  }catch (error){
+    return res.status(500).json({ message: error.message });
+  } 
 };
 
 // cuando cree un usuario root: las asignaturas solo pueden ser editadas por él 

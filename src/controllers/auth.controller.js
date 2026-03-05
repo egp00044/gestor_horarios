@@ -47,9 +47,17 @@ export const register = async (req, res) => {
 
         // envio la repuesta
         res.cookie('token', token, {
-            httpOnly: process.env.NODE_ENV !== "development",
-            secure: true,
-            sameSite: "none",
+            // Solo accesible por el servidor (Seguridad contra XSS)
+            httpOnly: true, 
+            
+            // Solo se envía por HTTPS (True en producción, False en desarrollo)
+            secure: process.env.NODE_ENV === "production", 
+            
+            // Lax es ideal para desarrollo en localhost
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            
+            // Opcional: añade un tiempo de vida (ej. 1 día)
+            maxAge: 24 * 60 * 60 * 1000
         });
         
         res.json({
@@ -83,9 +91,17 @@ export const login = async (req, res) => {
         const token = await createAccessToken({ id: userFound._id,  username: userFound.username, });
 
         res.cookie('token', token, {
-            httpOnly: process.env.NODE_ENV !== "development",
-            secure: true,
-            sameSite: "none",
+            // Solo accesible por el servidor (Seguridad contra XSS)
+            httpOnly: true, 
+            
+            // Solo se envía por HTTPS (True en producción, False en desarrollo)
+            secure: process.env.NODE_ENV === "production", 
+            
+            // Lax es ideal para desarrollo en localhost
+            sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+            
+            // Opcional: añade un tiempo de vida (ej. 1 día)
+            maxAge: 24 * 60 * 60 * 1000
         });
 
         res.json({
@@ -123,9 +139,17 @@ export const verifyToken = async (req, res) => {
 
 export const logout = (req, res) => {
     res.cookie('token', "", {
-        httpOnly: true,
-        secure: true,
-        expires: new Date(0)
+        // Solo accesible por el servidor (Seguridad contra XSS)
+        httpOnly: true, 
+        
+        // Solo se envía por HTTPS (True en producción, False en desarrollo)
+        secure: process.env.NODE_ENV === "production", 
+        
+        // Lax es ideal para desarrollo en localhost
+        sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
+        
+        // Opcional: añade un tiempo de vida (ej. 1 día)
+        maxAge: 24 * 60 * 60 * 1000
     });
     return res.sendStatus(200);
 };

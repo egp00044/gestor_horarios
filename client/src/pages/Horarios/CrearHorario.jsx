@@ -69,20 +69,37 @@ function CrearHorario() {
           <Link to="/" className="enlace-individual">
             Inicio
           </Link>  
-          {!isAuthenticated && (
-              <>
-                 <Link to="/login" className="enlace-individual">
-                    Inicio de sesión
-                  </Link>
+             {!isAuthenticated ? (
+                        <>
+                          <Link to="/login" className="enlace-individual">
+                            Inicio de sesión
+                          </Link>
+          
+                          <Link to="/register" className="enlace-individual">
+                            Registrarte
+                          </Link>
+                        </>
+                    ) : (
+                        <> 
+                          <button 
+                            onClick={() => logout()} 
+                            className="enlace-individual"
+                          >
+                            Cerrar sesión 
+                          </button>
+                        </>
+                    )} 
 
-                  <Link to="/register" className="enlace-individual">
-                    Registrarte
-                  </Link>
-              </>
-          )}  
+
+
+
           <Link to="/horarios" className="enlace-individual">
             Ver horarios
           </Link>  
+
+            <Link to="/asignaturas" className="enlace-individual">
+              Ver listado a signaturas 
+            </Link> 
         </div>
 
         <div className='titulo-vista-horarios'>

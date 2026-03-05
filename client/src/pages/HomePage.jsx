@@ -12,15 +12,45 @@ function HomePage(){
     return (
         <div className='cabecera-asignaturas'>
             <div className='enlaces'>
-                {!isAuthenticated ? (
-                    <>
-                        <Link to="/register" className="enlace-individual">Registrarte</Link>
-                        <Link to="/login" className="enlace-individual">Inicio de sesión</Link>
-                    </>
-                ) : (
-                    <span className="enlace-individual">Hola, {user.username}</span>
-                )}
-                {/* ... resto de links */}
+              {!isAuthenticated ? (
+                <>
+                  <Link to="/login" className="enlace-individual">
+                    Inicio de sesión
+                  </Link>
+  
+                  <Link to="/register" className="enlace-individual">
+                    Registrarte
+                  </Link>
+                </>
+              ) : (
+                  <> 
+                    <button 
+                      onClick={() => logout()} 
+                      className="enlace-individual"
+                    >
+                      Cerrar sesión 
+                    </button>
+                  </>
+              )}
+                
+                
+                
+                <Link to="/horarios" className="enlace-individual">
+                    Ver horarios
+                </Link>  
+
+                
+                <Link to="/crearHorarios" className="enlace-individual">
+                  Crear un nuevo horario
+                </Link> 
+
+                <Link to="/asignaturas" className="enlace-individual">
+                  Ver listado a signaturas 
+                </Link> 
+
+
+
+               
             </div>
         </div>
     );

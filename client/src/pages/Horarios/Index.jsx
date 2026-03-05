@@ -80,23 +80,24 @@ function HorariosIndex() {
                   onClick={() => logout()} 
                   className="enlace-individual"
                 >
-                  Cerrar sesión bien
+                  Cerrar sesión 
                 </button>
               </>
           )}
 
-          <> 
-            <button 
-              onClick={() => logout()} 
-              className="enlace-individual"
-            >
-              Cerrar sesión
-            </button>
-          </>
+ 
 
           <Link to="/crearHorarios" className="enlace-individual">
             Crear un nuevo horario
           </Link>  
+
+
+            <Link to="/asignaturas" className="enlace-individual">
+              Ver listado a signaturas 
+            </Link> 
+
+
+
         </div>
 
         <div className='titulo-vista-horarios'>
