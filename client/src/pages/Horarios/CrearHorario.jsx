@@ -7,7 +7,7 @@ import { horarioListRequest, crearHorarioRequest } from '../../api/horario';
 
 function CrearHorario() {
   const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext);
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, logout, loading } = useAuth();
   const [asignaturasSeleccionadas, setAsignaturasSeleccionadas] = useState([]);
   const [nombreHorario, setNombreHorario] = useState('');
 
@@ -15,12 +15,15 @@ function CrearHorario() {
 
 
   useEffect(() => {
-  console.log("user completo:", user);
-  console.log("user.token:", user?.token);
-}, [user]);
+    console.log("user completo:", user);
+    console.log("user.token:", user?.token);
+  }, [user]);
 
 
   useEffect(() => {
+    if (loading) return; // Si el AuthContext todavía está verificando el token, no hacemos nada
+
+
     if (isAuthenticated) {
       cargarAsignaturas();
     }
@@ -48,6 +51,9 @@ function CrearHorario() {
     if (nombreHorario.trim() !== '') {
       nuevoHorario.nombre = nombreHorario;
     }
+
+    // Si está cargando la sesión, mostramos un indicador para evitar saltos de interfaz
+   
 
     try {
       const token = user?.token || null;  //si el usuario no esta definido (invitado) el modelo por defecto lo "soluciona"

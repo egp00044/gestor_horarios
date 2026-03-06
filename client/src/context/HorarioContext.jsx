@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect, useContext } from "react";
-import { crearHorarioRequest, horarioListRequest } from "../api/horario";
+import { crearHorarioRequest, horarioListRequest, deteleHorarioRequest } from "../api/horario";
 
 // Creamos el contexto
 export const HorarioContext = createContext();
@@ -13,9 +13,10 @@ export const useHorario  = () => {
   return context;
 };
  
-// Proveedor del contexto
+// Proveedor del contexto 
 export const HorarioProvider = ({ children }) => {
   const [horarios, setHorarios] = useState(null); 
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   const cargarHorarios = async () => {
     try {
@@ -51,12 +52,29 @@ export const HorarioProvider = ({ children }) => {
     }
   };
 
+    const borrarHorario = async (horario, isAuthenticated) => {
+      try {
+        await deteleHorarioRequest(horario._id);
+
+        setHorarios((prev) => {
+          const filtrados = prev.filter(h => String(h._id) !== String(horario._id));
+          return filtrados;
+        });
+  
+        alert("Horario eliminado correctamente.");
+      } catch (error) {
+        console.error(error);
+        alert("Error al eliminar el horario del servidor.");
+      }
+  
+  };
+
   useEffect(() => {
     cargarHorarios();
   }, []);
 
   return (
-    <HorarioContext.Provider value={{ horarios, cargarHorarios, crearHorario  }}>
+    <HorarioContext.Provider value={{ horarios, cargarHorarios, crearHorario, borrarHorario  }}>
       {children}
     </HorarioContext.Provider>
   );

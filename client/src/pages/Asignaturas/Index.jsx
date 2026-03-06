@@ -13,7 +13,7 @@ function AsignaturasIndex() {
   const { itinerarios, cargarItinerarios } = useContext(ItinerarioContext);
 
   // cargo el usuario registrado si lo estuviera
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   
 
   const navigate = useNavigate(); 

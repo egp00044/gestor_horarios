@@ -16,6 +16,6 @@ router.get('/horarios/usuario', authRequired, getHorariosPorUsuario);
 router.post('/crearHorario', verifyTokenOpcional, createHorario);
 router.get('/horario/:id', authRequired ,getHorario);
 router.put('/horario/:id', authRequired, updateHorario);
-router.delete('/horario/:id', authRequired, deleteHorario);
+router.delete('/horario/:id', authRequired, deleteHorario); 
 
 export default router; 

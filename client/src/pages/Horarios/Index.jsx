@@ -7,38 +7,38 @@ import { ItinerarioContext } from '../../context/ItinerarioContext';
 import { useAuth } from '../../context/AuthContext';
 
 
-
-
 function HorariosIndex() {
-  const { horarios, cargarHorarios } = useContext(HorarioContext); //Cargo los horarios
+  const { horarios, cargarHorarios, borrarHorario} = useContext(HorarioContext); //Cargo los horarios
   const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext); //Cargo las asignaturas
   const { itinerarios, cargarItinerarios } = useContext(ItinerarioContext); //Cargo los itinerarios
 
   // Extraemos loading para gestionar el estado de "rehidratación" de la sesión
   const { user, isAuthenticated, logout, loading} = useAuth();
-  const [horarioInvitado, setHorarioInvitado] = useState(null);
+  //const [horarioInvitado, setHorarioInvitado] = useState(null);
   const navigate = useNavigate();
 
-  
-
-
-
   useEffect(() => {
-
     if (loading) return; // Si el AuthContext todavía está verificando el token, no hacemos nada
 
+    // Si por algún error llegamos aquí sin estar logueados (aunque el ProtectedRoute debería evitarlo)
+    if (!isAuthenticated) {
+        navigate("/login");
+        return;
+    }
+
+    // Cargamos los datos del servidor
     cargarHorarios();
     cargarAsignaturas();
     cargarItinerarios();
     //setHorarioInvitado(null); // limpia el invitado si ya está autenticado
 
 
-    if (!isAuthenticated) {
-      const local = localStorage.getItem("horarioInvitado");
-      if (local) {
-        setHorarioInvitado(JSON.parse(local));
-      }
-    }
+    //if (!isAuthenticated) {
+    //  const local = localStorage.getItem("horarioInvitado");
+    //  if (local) {
+    //    setHorarioInvitado(JSON.parse(local));
+    //  }
+    //}
   }, [isAuthenticated, loading]); // Dependemos de loading para saber cuándo actuar
 
   // Si está cargando la sesión, mostramos un indicador para evitar saltos de interfaz
@@ -46,10 +46,6 @@ function HorariosIndex() {
     return <div className="cargando">Verificando sesión...</div>;
   }
 
-  // Filtrar los horarios del usuario actual
-  //const idUsuario = isAuthenticated && user?.id ? user.id : ID_INVITADO;
- // const idUsuario = isAuthenticated && (user?.id || user?._id) ? (user.id || user._id) : ID_INVITADO;
-  //const horariosUsuario = horarios?.filter(h => h.user?._id === idUsuario) || [];
   const horariosUsuario = horarios;
   
 
@@ -94,9 +90,9 @@ function HorariosIndex() {
           </Link>  
 
 
-            <Link to="/asignaturas" className="enlace-individual">
-              Ver listado a signaturas 
-            </Link> 
+          <Link to="/asignaturas" className="enlace-individual">
+            Ver listado a signaturas 
+          </Link> 
 
 
 
@@ -126,6 +122,18 @@ function HorariosIndex() {
                 <div className="caja-horario">
                   <div className="titulo-horario-individual">
                     <strong>{horario.nombre}</strong>
+
+                        <button 
+                          onClick={() => borrarHorario(horario)} 
+                          className="enlace-individual"
+                        >
+                          Eliminar horario 
+                        </button>
+                    
+
+
+
+
                   </div>
 
                   <div className="matriz-horario">

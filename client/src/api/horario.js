@@ -11,3 +11,11 @@ export const horarioListRequest = () =>
 export const crearHorarioRequest = async (datos) => {
   return axios.post(`/crearHorario`, datos, { withCredentials: true });
 };
+
+export const updateHorarioRequest = async (id, newFields) => {
+  return axios.post(`/crearHorario`, datos, { withCredentials: true });
+};
+
+export const deteleHorarioRequest = async (id) => {
+  return axios.delete(`/horario/${id}`, { withCredentials: true });
+};

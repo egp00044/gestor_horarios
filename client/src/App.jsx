@@ -25,20 +25,23 @@ function App() {
             <Route path='/' element={<HomePage/>}/>
 
             {/* Ruras de usuario */}
-            <Route path='/profile' element={<h1>Profile</h1>}/>
             <Route path='/login' element={<LoginPage/>}/>
             <Route path='/register' element={<RegisterPage/>}/>
 
             {/* Ruras de asignaturas */}
             <Route path='/asignaturas' element={<AsignaturasIndex/>}/>
 
-            {/* Ruras de horarios */}
-            <Route path='/horarios' element={<HorariosIndex/>}/>
-            <Route path='/crearHorarios' element={<CrearHorario />}/>
+            {/* --- RUTAS PROTEGIDAS: Solo si están logueados --- */}
+            <Route element={<ProtectedRoute/>}>
 
-            {/* Ruras de usuario "protegidas" */}
-            <Route element={<ProtectedRoute/>}> 
-          
+              {/* Ruras de usuario */}
+              <Route path='/profile' element={<h1>Profile</h1>}/>
+
+              {/* Ruras de horarios */}
+              <Route path='/horarios' element={<HorariosIndex/>}/>
+              <Route path='/crearHorarios' element={<CrearHorario />}/>
+
+            
             </Route> 
 
         </Routes>

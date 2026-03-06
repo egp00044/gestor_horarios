@@ -12,12 +12,12 @@ export const getHorarios = async (req, res) => {
     try {
         let userId;
 
-        console.log("Usuario detectado:", req.user); // Aquí DEBE aparecer el objeto si el middleware hizo su trabajo
+    //    console.log("Usuario detectado:", req.user); // Aquí DEBE aparecer el objeto si el middleware hizo su trabajo
 
         if (req.user) {
             // Caso 1: Usuario registrado (usamos el ID de su token)
             userId = req.user.id;
-            console.log("Id del usuario:", userId); // Aquí DEBE aparecer el objeto si el middleware hizo su trabajo
+     //       console.log("Id del usuario:", userId); // Aquí DEBE aparecer el objeto si el middleware hizo su trabajo
 
         } else {
             // Caso 2: Usuario invitado (buscamos el ID del usuario maestro 'invitado')
@@ -29,7 +29,7 @@ export const getHorarios = async (req, res) => {
         //Obtiene todos los horarios de la base de datos
         const horarios = await Horario.find({ user: userId }).populate('user');
 
-        console.log("Horarios del usuario:", horarios); // Aquí DEBE aparecer el objeto si el middleware hizo su trabajo
+    //    console.log("Horarios del usuario:", horarios); // Aquí DEBE aparecer el objeto si el middleware hizo su trabajo
 
 
         //Devuelve la respuesta en formato JSON
@@ -70,7 +70,7 @@ export const getHorariosPorUsuario = async (req, res) => {
 */ 
 export const createHorario = async (req, res) => {
   try {
-    console.log("BODY RECIBIDO:", req.body);
+  //  console.log("BODY RECIBIDO:", req.body);
 
     const { nombre, asignaturas } = req.body;
 
@@ -81,14 +81,14 @@ export const createHorario = async (req, res) => {
     let userId;
 
     if( req.user ){ 
-         console.log("USUARIO DECODIFICADO:", req.user);
+   //      console.log("USUARIO DECODIFICADO:", req.user);
         //Usuario logeado
         userId = req.user.id; 
     }else{
-        console.log("INVITADO");
+     //   console.log("INVITADO");
         //Usuario no logueado -> invitado 
         const invitado = await User.findOne({ role: 'invitado' });
-        console.log(" - USUARIO DECODIFICADO", invitado);
+    //    console.log(" - USUARIO DECODIFICADO", invitado);
         if (!invitado) {
             return res.status(500).json({ message: 'No hay usuario invitado disponible' });
         }
@@ -131,8 +131,13 @@ export const getHorario = async (req, res) => {
 */ 
 export const updateHorario = async (req, res) => {
     try{
+
+     //   console.log("ACTUALIZAMOS EL HORARIO");
+
         // Verifica que el ID de las asignaturas proporcionadas es válido
         const { asignaturas } = req.body;
+
+      //  console.log("Informacion recibida ", req.body);
 
         // si vamos a actualizar las asginaturas del horario todas ellas deben existir en la base de datos
         if (asignaturas && asignaturas.length > 0) {
@@ -166,15 +171,32 @@ export const updateHorario = async (req, res) => {
 /* 
     Elimino el horario correspondiente al id recibido
 */ 
-export const deleteHorario = async (req, res) => {
-    // Obtiene el horario correspondiente al id recibido (si hubiera)
-    // Elimino el horario
-    const horario = await Horario.findByIdAndDelete(req.params.id);
+export const deleteHorario = async (req, res) => {  
+    try{  
+        console.log("BORRAMOS EL HORARIO");
 
-    // En caso de no obtener la horario de la BBDD reportar el error
-    if(!horario) 
-        return res.status(404).json({message: 'Horario no hallada'});    
-    
-    // Devuelve el éxito de la operación
-    return res.sendStatus(204);
+        // Usamos req.params.id porque en la ruta pusiste '/horario/:id'
+       console.log("Eliminando horario con ID: ", req.params.id);
+
+        // Si es un invitado (req.user es null gracias al middleware opcional)
+        if (!req.user) {
+            return res.status(403).json({ message: "Los invitados no pueden borrar datos del servidor" });
+        }
+
+
+        // Si está autenticado, borramos solo si el horario le pertenece
+        const horario = await Horario.findOneAndDelete({
+            _id: req.params.id,
+            user: req.user.id // Seguridad extra: solo borra si es SUYO
+        });
+
+        // En caso de no obtener la horario de la BBDD reportar el error
+        if(!horario) 
+            return res.status(404).json({message: 'Horario no hallado'});    
+        
+        // Devuelve el éxito de la operación
+        return res.sendStatus(204);
+    }catch(error){
+        return res.status(500).json({ message: "Error interno al eliminar un horario" });
+    }
 }
