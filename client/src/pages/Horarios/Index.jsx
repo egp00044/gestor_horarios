@@ -8,12 +8,12 @@ import { useAuth } from '../../context/AuthContext';
 
 
 function HorariosIndex() {
-  const { horarios, cargarHorarios, borrarHorario} = useContext(HorarioContext); //Cargo los horarios
+  const { horarios, cargarHorarios, borrarHorario, actualizarHorario } = useContext(HorarioContext); //Cargo los horarios
   const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext); //Cargo las asignaturas
   const { itinerarios, cargarItinerarios } = useContext(ItinerarioContext); //Cargo los itinerarios
-
-  // Extraemos loading para gestionar el estado de "rehidratación" de la sesión
   const { user, isAuthenticated, logout, loading} = useAuth();
+
+
   //const [horarioInvitado, setHorarioInvitado] = useState(null);
   const navigate = useNavigate();
 
@@ -129,10 +129,13 @@ function HorariosIndex() {
                         >
                           Eliminar horario 
                         </button>
-                    
-
-
-
+                
+                        <button 
+                          onClick={() => navigate(`/editarHorarios/${horario._id}`)} 
+                          className="enlace-individual"
+                        >
+                          Editar horario 
+                        </button>
 
                   </div>
 

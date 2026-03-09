@@ -1,7 +1,7 @@
 import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext';
 import { useEffect } from 'react';
-import { useNavigate, Link} from 'react-router-dom';
+import { useNavigate, Link, useLocation } from 'react-router-dom';
 import foto from '../assets/foto.jpg';  // La ruta relativa correcta
 
 
@@ -19,9 +19,13 @@ function RegisterPage() {
     } = useAuth();  
     
     const navigate = useNavigate();
+    const location = useLocation();
 
     useEffect(() => {
-        if (isAuthenticated) navigate('/');
+        if (isAuthenticated) {
+            const from = location.state?.from?.pathname || "/";
+            navigate(from, { replace: true });    
+        }
     }, [isAuthenticated, navigate]);
 
     const onSubmit = handleSubmit(async (values) => {

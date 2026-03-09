@@ -7,6 +7,7 @@ import LoginPage from "./pages/LoginPage.jsx";
 import AsignaturasIndex from "./pages/Asignaturas/Index.jsx";
 import HorariosIndex from "./pages/Horarios/Index.jsx";
 import CrearHorario from "./pages/Horarios/CrearHorario.jsx";
+import EditarHorario from "./pages/Horarios/EditarHorario.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import ProtectedRoute from './ProtectedRoute.jsx';
 
@@ -40,6 +41,7 @@ function App() {
               {/* Ruras de horarios */}
               <Route path='/horarios' element={<HorariosIndex/>}/>
               <Route path='/crearHorarios' element={<CrearHorario />}/>
+              <Route path='/editarHorarios/:id' element={<EditarHorario />}/>
 
             
             </Route> 

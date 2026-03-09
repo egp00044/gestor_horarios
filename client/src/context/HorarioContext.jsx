@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect, useContext } from "react";
-import { crearHorarioRequest, horarioListRequest, deteleHorarioRequest } from "../api/horario";
+import { crearHorarioRequest, horarioListRequest, deteleHorarioRequest, updateHorarioRequest } from "../api/horario";
 
 // Creamos el contexto
 export const HorarioContext = createContext();
@@ -52,21 +52,38 @@ export const HorarioProvider = ({ children }) => {
     }
   };
 
-    const borrarHorario = async (horario, isAuthenticated) => {
-      try {
-        await deteleHorarioRequest(horario._id);
+  const borrarHorario = async (horario, isAuthenticated) => {
+    try {
+      await deteleHorarioRequest(horario._id);
 
-        setHorarios((prev) => {
-          const filtrados = prev.filter(h => String(h._id) !== String(horario._id));
-          return filtrados;
-        });
+      setHorarios((prev) => {
+        const filtrados = prev.filter(h => String(h._id) !== String(horario._id));
+        return filtrados;
+      });
+
+      alert("Horario eliminado correctamente.");
+    } catch (error) {
+      console.error(error);
+      alert("Error al eliminar el horario del servidor.");
+    }
   
-        alert("Horario eliminado correctamente.");
-      } catch (error) {
-        console.error(error);
-        alert("Error al eliminar el horario del servidor.");
-      }
+  };
+
   
+  const actualizarHorario = async (id, datosActualizados) => {
+    try {
+        const response = await updateHorarioRequest(id, datosActualizados);
+      
+        // Actualizamos el estado local para que la vista se refresque al instante
+        setHorarios((prev) => 
+        prev.map(h => (h._id === id ? response.data : h))
+      );
+    
+      return response.data;
+    } catch (error) {
+      console.error("Error al actualizar:", error);
+      throw error;
+    }
   };
 
   useEffect(() => {
@@ -74,7 +91,7 @@ export const HorarioProvider = ({ children }) => {
   }, []);
 
   return (
-    <HorarioContext.Provider value={{ horarios, cargarHorarios, crearHorario, borrarHorario  }}>
+    <HorarioContext.Provider value={{ horarios, cargarHorarios, crearHorario, borrarHorario ,actualizarHorario  }}>
       {children}
     </HorarioContext.Provider>
   );
