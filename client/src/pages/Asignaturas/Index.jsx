@@ -6,16 +6,10 @@ import { ItinerarioContext } from '../../context/ItinerarioContext';
 import { useAuth } from '../../context/AuthContext';
 
 function AsignaturasIndex() {
-  // Cargo las asignaturas
-  const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext);
-
-  //Cargo los itinerarios
-  const { itinerarios, cargarItinerarios } = useContext(ItinerarioContext);
-
-  // cargo el usuario registrado si lo estuviera
-  const { user, isAuthenticated, logout } = useAuth();
+  const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext); // Cargo las asignaturas
+  const { itinerarios, cargarItinerarios } = useContext(ItinerarioContext); //Cargo los itinerarios
+  const { user, isAuthenticated, logout } = useAuth(); // cargo el usuario registrado si lo estuviera
   
-
   const navigate = useNavigate(); 
   
   useEffect(() => {
@@ -74,6 +68,7 @@ function AsignaturasIndex() {
       </div>
 
       
+
       <div className='lista-asignaturas'>
           {asignaturas.map((asignatura) => (
             <div key={asignatura._id} className="caja-asignatura">
@@ -108,48 +103,48 @@ function AsignaturasIndex() {
 
               <div className='horario-asignatura'>
                 {(() => {
-                  const teMa = itinerarios.find(
-                    (it) =>
-                      it.asignatura === asignatura._id &&
-                      it.modalidad === 'teoria' &&
-                      it.turno === 'mañana'
-                  );
-                  const teTa = itinerarios.find(
-                    (it) =>
-                      it.asignatura === asignatura._id &&
-                      it.modalidad === 'teoria' &&
-                      it.turno === 'tarde'
-                  );
-                  const prMa = itinerarios.find(
-                    (it) =>
-                      it.asignatura === asignatura._id &&
-                      it.modalidad === 'practicas' &&
-                      it.turno === 'mañana'
-                  );
-                  const prTa = itinerarios.find(
-                    (it) => 
-                      it.asignatura === asignatura._id &&
-                      it.modalidad === 'practicas' &&
-                      it.turno === 'tarde'
+                  // 1. Filtramos todos los itinerarios de esta asignatura específica
+                  const misItinerarios = itinerarios.filter(
+                    (it) => (it.asignatura?._id || it.asignatura) === asignatura._id
                   );
 
-                  if (!teMa && !teTa && !prMa && !prTa) return <p className='texto_itinerario_asignatura'>No se han encontrado horarios para esta asignatura</p>;
+                  if (misItinerarios.length === 0) {
+                    return <p className='texto_itinerario_asignatura'>No se han encontrado horarios</p>;
+                  }
 
-                  // Construir strings
-                  const teoriaTurnos = [teMa && 'Mañanas', teTa && 'Tardes'].filter(Boolean).join(' y ');
-                  const practicasTurnos = [prMa && 'Mañanas', prTa && 'Tardes'].filter(Boolean).join(' y ');
+                  // 2. Función ayudante para formatear el texto de cada modalidad
+                  const formatearModalidad = (modalidad) => {
+                    const filtrados = misItinerarios.filter(it => it.modalidad === modalidad);
+                    if (filtrados.length === 0) return null;
+
+                    // CQUITAR LOS ESTILOS DE LA VISTA !!!!!!!
+                    return (
+                      <div key={modalidad} style={{ marginBottom: '8px' }}>
+                        <p style={{ textTransform: 'capitalize', fontWeight: 'bold', margin: 0 }}>
+                          {modalidad}:
+                        </p>
+                        <ul style={{ margin: '4px 0', paddingLeft: '20px', listStyleType: 'disc' }}>
+                          {filtrados.map((it, index) => (
+                            <li key={index}>
+                              {it.dia} ({it.turno}): {it.hora_inicio} - {it.hora_fin} 
+                              {it.grupo ? ` [${it.grupo}]` : ''}
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+                    );
+                  };
 
                   return (
-                    <div>
-                      <p><strong>Horario:</strong></p>
-                      {teoriaTurnos && <p>Teoría: {teoriaTurnos}</p>}
-                      {practicasTurnos && <p>Prácticas: {practicasTurnos}</p>}
+                    <div className="detalle-itinerario">
+                      <p><strong>Horarios detallados:</strong></p>
+                      {formatearModalidad('teoria')}
+                      {formatearModalidad('practicas')}
                     </div>
                   );
-
                 })()}
               </div>
-
+    
 
             </div>
           ))}

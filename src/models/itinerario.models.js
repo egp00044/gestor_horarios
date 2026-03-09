@@ -33,6 +33,12 @@ const itinerarioSchema = new mongoose.Schema({
         trim: true,
         enum: ['mañana', 'tarde'],
     },
+    grupo: {
+        type: String,
+        required: false,
+        trim: true,
+        enum: ['Grupo1', 'Grupo2', 'Grupo3'],
+    },
     modalidad: {
         type: String,
         required: true,
