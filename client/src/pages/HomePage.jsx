@@ -10,8 +10,15 @@ function HomePage(){
     if (loading) return null;
 
     return (
-        <div className='cabecera-asignaturas'>
-            <div className='enlaces'>
+        <div className='home-page'>
+
+          <div className='navbar'>
+            
+            <div className='navbar-logo'>
+              <Link to="/" className="enlace-individual">Inicio</Link>  
+            </div>
+
+            <div className='navbar-enlaces'>
               {!isAuthenticated ? (
                 <>
                   <Link to="/login" className="enlace-individual">
@@ -24,40 +31,43 @@ function HomePage(){
                 </>
               ) : (
                   <> 
-
-                  {/* Usamos un Link pero capturamos el click para ejecutar la lógica */}
-                  <Link 
-                    to="/" 
-                    className="enlace-individual" 
-                    onClick={() => {
-                      logout();
-                    }}
-                  >
-                    Cerrar sesión 
-                  </Link>
-
+                    {/* Usamos un Link pero capturamos el click para ejecutar la lógica */}
+                    <Link to="/" className="enlace-individual" 
+                      onClick={() => {
+                        logout();
+                      }}
+                    >
+                      Cerrar sesión 
+                    </Link>
                   </>
               )}
-                
-                
-                
-                <Link to="/horarios" className="enlace-individual">
-                    Ver horarios
-                </Link>  
-
-                
-                <Link to="/crearHorarios" className="enlace-individual">
-                  Crear un nuevo horario
-                </Link> 
-
-                <Link to="/asignaturas" className="enlace-individual">
-                  Ver listado a signaturas 
-                </Link> 
-
-
-
-               
             </div>
+
+
+          </div>
+
+          <div className='body-home-page'>
+            <div className='enlaces'>
+        
+            
+              <Link to="/horarios" className="enlace-individual">
+                  Ver horarios
+              </Link>  
+
+              
+              <Link to="/crearHorarios" className="enlace-individual">
+                Crear un nuevo horario
+              </Link> 
+
+              <Link to="/asignaturas" className="enlace-individual">
+                Ver listado a signaturas 
+              </Link> 
+
+
+            </div>
+          </div>
+
+
         </div>
     );
 }

@@ -3,22 +3,69 @@
 @tailwind utilities;
 
 body{
-    background-color: #DCD2C6   ;
+    width: 100%;             /* ocupa todo el ancho disponible */
+    background-color: green;
+    /*background-color: #DCD2C6   ;*/
     color: rgb(0, 0, 0);
 }
 
+.home-page{
+  display: flex;
+  flex-direction: column;  /* hijos en columna (arriba a abajo) */
+  min-height: 100vh; /* ocupa toda la pantalla */
+  width: 100%;             /* ocupa todo el ancho disponible */
+  gap: 0;
+  margin-bottom: 0;
+}
+
+.navbar{
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 2rem;
+  height: 60px;
+  width: 100%;  /* ocupa todo el ancho disponible -> en este caso del contenedor padre */
+  margin: 0; /* sin margen exterior */
+  box-sizing: border-box;
+  background-color: #4f46e5;
+
+
+}
+
+.navbar-enlaces{
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+
+.body-home-page{
+  display: flex;
+  flex-direction: column;
+  position: relative;       /*  fluye normal, CON capa propia  */
+  padding: 0 20px;
+  flex: 1; /* ocupa el espacio restante después de la navbar */
+  width: 100%;             /* cada hijo ocupa todo el ancho del padre */
+  margin: 0;               /* sin margen exterior */
+  box-sizing: border-box; 
+  background-color: red;
+}
+
 .enlaces {
-    display: flex;
-    flex-direction: row;
-    gap: 1rem;
-    margin-bottom: 1.5rem;
-  }
-  
-  .enlace-individual {
-    font-size: 1rem;
-    color: #DCD2C6;
-    text-decoration: none;
-    background-color: #A86834;
-    padding: 0.5rem 1rem;
-    border-radius: 0.5rem;
-  }
+  display: flex;
+  flex-direction: row;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+  background-color: yellow;
+}
+
+.enlace-individual {
+   width: 200px;
+  font-size: 1rem;
+  color: #DCD2C6;
+  text-decoration: none;
+  background-color: #A86834;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+}
+

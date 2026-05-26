@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect } from "react";
-import { itinerarioListRequest } from "../api/itinerario";
+import { itinerarioListRequest , itinerarioPorAsiganturaListRequest } from "../api/itinerario";
 
 // creamos el contexto
 export const ItinerarioContext = createContext();
@@ -26,12 +26,21 @@ export const ItinerarioProvider = ({ children }) => {
     }
   };
 
+  const cargarItinerariosPorAsignatura = async (asignaturaId) => {
+    try {
+      const res = await itinerarioPorAsiganturaListRequest(asignaturaId);
+      setItinerario(res.data);
+    } catch (error) {
+      console.error("Error al cargar itinerarios por asignatura:", error);
+    }
+  };
+
   useEffect(() => {
     cargarItinerarios();
-  }, []);
+   }, []);
 
   return (
-    <ItinerarioContext.Provider value={{ itinerarios, cargarItinerarios }}>
+    <ItinerarioContext.Provider value={{ itinerarios, cargarItinerarios , cargarItinerariosPorAsignatura}}>
       {children}
     </ItinerarioContext.Provider>
   );

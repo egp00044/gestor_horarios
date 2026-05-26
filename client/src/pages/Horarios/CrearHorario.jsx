@@ -1,59 +1,42 @@
 import React, { useContext, useEffect, useState } from 'react';
 import { Link,  useNavigate } from 'react-router-dom';
+import { MultiSelect } from 'primereact/multiselect';
 
 import { AsignaturaContext } from '../../context/AsignaturaContext';
 import { useAuth } from '../../context/AuthContext';
-import { horarioListRequest, crearHorarioRequest } from '../../api/horario';  
+import { crearHorarioRequest } from '../../api/horario';  
 
 function CrearHorario() {
   const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext);
   const { user, isAuthenticated, logout, loading } = useAuth();
   const [asignaturasSeleccionadas, setAsignaturasSeleccionadas] = useState([]);
   const [nombreHorario, setNombreHorario] = useState('');
+  const [filtros, setFiltros] = useState({
+  turno: 'todos',
+  curso: 'todos',
+  dificultad: 'todos',
+  cuatrimestre: 'todos'
+});
 
   const navigate = useNavigate();
 
-
-  useEffect(() => {
-    console.log("user completo:", user);
-    console.log("user.token:", user?.token);
-  }, [user]);
-
-
   useEffect(() => {
     if (loading) return; // Si el AuthContext todavía está verificando el token, no hacemos nada
-
-
     if (isAuthenticated) {
       cargarAsignaturas();
     }
   }, [isAuthenticated, user]);
 
-  const handleChangeAsignatura = (e) => {
-    const opciones = Array.from(e.target.selectedOptions);
-    const valores = opciones.map(opcion => opcion.value);
-    setAsignaturasSeleccionadas(valores);
-  };
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const handleSubmit = async (event) => {
+    event.preventDefault();
 
     if (asignaturasSeleccionadas.length === 0) {
       alert("Selecciona al menos una asignatura.");
       return;
     }
 
-    const nuevoHorario = {
-      asignaturas: asignaturasSeleccionadas,
-    };
-
-    // Solo incluye el nombre si fue completado
-    if (nombreHorario.trim() !== '') {
-      nuevoHorario.nombre = nombreHorario;
-    }
-
-    // Si está cargando la sesión, mostramos un indicador para evitar saltos de interfaz
-   
+    const nuevoHorario = { asignaturas: asignaturasSeleccionadas , };
+    if (nombreHorario.trim() !== '') nuevoHorario.nombre = nombreHorario; // Solo incluye el nombre si fue completado   
 
     try {
       const token = user?.token || null;  //si el usuario no esta definido (invitado) el modelo por defecto lo "soluciona"
@@ -66,46 +49,61 @@ function CrearHorario() {
     }
   };
 
-  return (
-    <div className="contenedor-principal-asignaturas">
+  const handleFiltro = (campo, valor) => {
+  setFiltros(prev => ({ ...prev, [campo]: valor }));
+};
 
+  const asignaturasFiltradas = asignaturas.filter(asig => {
+    if (filtros.curso !== 'todos' && String(asig.curso) !==filtros.curso) return false;
+    if (filtros.dificultad !== 'todos' && String(asig.dificultad) !==filtros.dificultad) return false;
+    if (filtros.cuatrimestre !== 'todos' && asig.cuatrimestre !== filtros.cuatrimestre) return false;
+
+    return true;
+  });
+
+
+  return (
+
+    <div className="contenedor-principal-asignaturas">
       <div className='cabecera-horario'>
 
+
+
         <div className='enlaces-horario'>
+
           <Link to="/" className="enlace-individual">
             Inicio
           </Link>  
-             {!isAuthenticated ? (
-                        <>
-                          <Link to="/login" className="enlace-individual">
-                            Inicio de sesión
-                          </Link>
           
-                          <Link to="/register" className="enlace-individual">
-                            Registrarte
-                          </Link>
-                        </>
-                    ) : (
-                        <> 
-                          <button 
-                            onClick={() => logout()} 
-                            className="enlace-individual"
-                          >
-                            Cerrar sesión 
-                          </button>
-                        </>
-                    )} 
+          {!isAuthenticated ? (
+            <>
+              <Link to="/login" className="enlace-individual">
+                Inicio de sesión
+              </Link>
 
-
-
+              <Link to="/register" className="enlace-individual">
+                Registrarte
+              </Link>
+            </>
+          ) : (
+            <> 
+              <button 
+                onClick={() => logout()} 
+                className="enlace-individual"
+              >
+                Cerrar sesión 
+              </button>
+            </>
+          )} 
 
           <Link to="/horarios" className="enlace-individual">
             Ver horarios
           </Link>  
 
-            <Link to="/asignaturas" className="enlace-individual">
-              Ver listado a signaturas 
-            </Link> 
+          <Link to="/asignaturas" className="enlace-individual">
+            Ver listado a signaturas 
+          </Link> 
+
         </div>
 
         <div className='titulo-vista-horarios'>
@@ -121,9 +119,55 @@ function CrearHorario() {
 
       </div>
 
+    
+
+      <label htmlFor="nombre" className='texto-titulo-creacion-horario'>Seleccione los requisitos:</label>
+
+        <div className='filtros-asignaturas-creacion-horario'>
+        
+            <select value={filtros.curso}
+                    onChange={(e) =>handleFiltro('curso', e.target.value)}
+                    className= "caja-filtros-asignaturas-creacion-horario"
+            >
+              <option value="todos">Todos los cursos</option>
+              <option value="1">Primero</option>
+              <option value="2">Segundo</option>        
+              <option value="3">Tercero</option>        
+              <option value="4">Cuatro</option>        
+            </select>
+
+            <select value={filtros.dificultad}
+                    onChange={(e) =>handleFiltro('dificultad', e.target.value)}
+                    className= "caja-filtros-asignaturas-creacion-horario"
+            >
+              <option value="todos">Todas las dificultades</option>
+              <option value="baja">Baja</option>
+              <option value="media">Media</option>        
+              <option value="moderada">Moderada</option>        
+              <option value="alta">Alta</option>        
+              <option value="critica">Crítica</option>        
+            </select>
+
+            <select value={filtros.cuatrimestre}
+                    onChange={(e) =>handleFiltro('cuatrimestre', e.target.value)}
+                    className= "caja-filtros-asignaturas-creacion-horario"
+            >
+              <option value="todos">Todos los cuatrimestres</option>
+              <option value="1">Primero</option>
+              <option value="2">Segundo</option>        
+            </select>
+
+            <button onClick={() => setFiltros({ turno: 'todos', curso: 'todos' })}>
+              Limpiar filtros
+            </button>
+      </div>
+
+
       <form onSubmit={handleSubmit} className='formulario-creacion-horario'>
+
+
         <label htmlFor="nombre" className='texto-titulo-creacion-horario'>Nombre del horario:</label>
-         
+        
         <div className='cabecera-titulo-horario'>
           <input
             type="text"
@@ -140,7 +184,7 @@ function CrearHorario() {
 
         <label htmlFor="asignatura" className='texto-titulo-creacion-horario'>Selecciona una asignatura:</label>
         <div className='listado-asignaturas-creacion-horario'>
-          {asignaturas.map((asignatura) => {
+          {asignaturasFiltradas.map((asignatura) => {
             const isChecked = asignaturasSeleccionadas.includes(asignatura._id);
             return (
               <label 

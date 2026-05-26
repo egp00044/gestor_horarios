@@ -175,8 +175,9 @@ function HorariosIndex() {
                             <div key={colIndex} className="celda-horario">
                               "{itinerarioEncontrado ? (
                                 <>
-                                  <strong>{itinerarioEncontrado.asignatura.nombre || 'Asignatura'}</strong><br />
+                                  <strong>{itinerarioEncontrado.nombre_asignatura || 'Asignatura'}</strong><br />
                                   {itinerarioEncontrado.hora_inicio} - {itinerarioEncontrado.hora_fin}
+                                  {itinerarioEncontrado.modalidad}
                                 </>
                               ) : (
                                 <>&nbsp;</>  // celda vacía

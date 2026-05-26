@@ -143,6 +143,41 @@
   font-size: 1.5rem;
 }
 
+.filtros-asignaturas-creacion-horario{
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: left;     
+  color: rgba(168, 104, 52, 0.5);
+  padding: 1.5rem;
+  border-radius: 12px;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+  gap: 1rem;
+  width: 100%; 
+}
+
+.caja-filtros-asignaturas-creacion-horario {
+  padding: 10px 10px 30px 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  font-family: 'Inria Sans', sans-serif;
+  flex: 0 1 15%; /* No crecer más de 30%, pero sí poder reducirse */
+  background-color: #A86834;
+  color: white;
+  display: flex; 
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-weight: bold;
+
+  box-sizing: border-box;
+  height: auto;
+}
+.caja-filtros-asignaturas-creacion-horario.seleccionada {
+  background-color: #df7620; /* verde o el color que prefieras */
+  color: white;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+
 .listado-asignaturas-creacion-horario{
   display: flex;
   flex-wrap: wrap;

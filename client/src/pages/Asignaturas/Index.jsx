@@ -5,6 +5,21 @@ import { AsignaturaContext } from '../../context/AsignaturaContext';
 import { ItinerarioContext } from '../../context/ItinerarioContext';
 import { useAuth } from '../../context/AuthContext';
 
+
+  function DetalleItinerario({asignaturaId}) {
+    const { cargarItinerariosPorAsignatura } = useContext(ItinerarioContext); 
+
+    useEffect(() => {
+      const obtenerDatos = async => {
+        const datos = cargarItinerariosPorAsignatura(asignaturaId);
+        setItinerarios(datos);
+
+      };
+
+      obtenerDatos();
+    }, [asignaturaId]);
+  }
+  
 function AsignaturasIndex() {
   const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext); // Cargo las asignaturas
   const { itinerarios, cargarItinerarios } = useContext(ItinerarioContext); //Cargo los itinerarios
@@ -28,26 +43,26 @@ function AsignaturasIndex() {
               Inicio
           </Link>  
 
-             {!isAuthenticated ? (
-                        <>
-                          <Link to="/login" className="enlace-individual">
-                            Inicio de sesión
-                          </Link>
-          
-                          <Link to="/register" className="enlace-individual">
-                            Registrarte
-                          </Link>
-                        </>
-                    ) : (
-                        <> 
-                          <button 
-                            onClick={() => logout()} 
-                            className="enlace-individual"
-                          >
-                            Cerrar sesión 
-                          </button>
-                        </>
-                    )}
+          {!isAuthenticated ? (
+            <>
+              <Link to="/login" className="enlace-individual">
+                Inicio de sesión
+              </Link>
+
+              <Link to="/register" className="enlace-individual">
+                Registrarte
+              </Link>
+            </>
+          ) : (
+            <> 
+              <button 
+                onClick={() => logout()} 
+                className="enlace-individual"
+              >
+                Cerrar sesión 
+              </button>
+            </>
+          )}
 
 
           <Link to="/horarios" className="enlace-individual">
@@ -67,7 +82,6 @@ function AsignaturasIndex() {
         
       </div>
 
-      
 
       <div className='lista-asignaturas'>
           {asignaturas.map((asignatura) => (
@@ -98,54 +112,47 @@ function AsignaturasIndex() {
                   </div>
                 </div>
 
-
               </div>
 
               <div className='horario-asignatura'>
                 {(() => {
-                  // 1. Filtramos todos los itinerarios de esta asignatura específica
-                  const misItinerarios = itinerarios.filter(
-                    (it) => (it.asignatura?._id || it.asignatura) === asignatura._id
-                  );
+                  const filterItinerarios = itinerarios.filter((it) => {
+                    const idDelItinerario = String(it.asignatura?._id || it.asignatura);
+                    const idDeLaAsignatura = String(asignatura._id);
+                    
+                    return idDelItinerario === idDeLaAsignatura;
+                  });
 
-                  if (misItinerarios.length === 0) {
+                  if (filterItinerarios.length === 0) {
                     return <p className='texto_itinerario_asignatura'>No se han encontrado horarios</p>;
-                  }
-
-                  // 2. Función ayudante para formatear el texto de cada modalidad
-                  const formatearModalidad = (modalidad) => {
-                    const filtrados = misItinerarios.filter(it => it.modalidad === modalidad);
-                    if (filtrados.length === 0) return null;
-
-                    // CQUITAR LOS ESTILOS DE LA VISTA !!!!!!!
-                    return (
-                      <div key={modalidad} style={{ marginBottom: '8px' }}>
-                        <p style={{ textTransform: 'capitalize', fontWeight: 'bold', margin: 0 }}>
-                          {modalidad}:
-                        </p>
-                        <ul style={{ margin: '4px 0', paddingLeft: '20px', listStyleType: 'disc' }}>
-                          {filtrados.map((it, index) => (
-                            <li key={index}>
-                              {it.dia} ({it.turno}): {it.hora_inicio} - {it.hora_fin} 
-                              {it.grupo ? ` [${it.grupo}]` : ''}
-                            </li>
+                  }else{
+                    return(
+                      <div >
+                        <strong>Teoria</strong>
+                        {filterItinerarios.filter(it => it.modalidad === 'teoria' ).map((it) => (
+                          <div key={it._id} >
+                          <div>
+                            <p>{it.grupo} - {it.dia} - {it.hora_inicio} - {it.hora_fin} </p>
+                          </div>
+                        </div>
                           ))}
-                        </ul>
-                      </div>
+
+                        <strong>Practicas</strong>
+                        {filterItinerarios.filter(it => it.modalidad === 'practicas' ).map((it) => (
+                          <div key={it._id} >
+                          <div>
+                            <p> {it.dia} - {it.hora_inicio} - {it.hora_fin} </p>
+                          </div>
+                        </div>
+                          ))}
+                      </div> 
                     );
-                  };
+                  }
+       
+                  })()}
+                </div>
 
-                  return (
-                    <div className="detalle-itinerario">
-                      <p><strong>Horarios detallados:</strong></p>
-                      {formatearModalidad('teoria')}
-                      {formatearModalidad('practicas')}
-                    </div>
-                  );
-                })()}
-              </div>
-    
-
+              
             </div>
           ))}
       </div>

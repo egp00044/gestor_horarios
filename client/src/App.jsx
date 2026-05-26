@@ -16,6 +16,12 @@ import "./styles/loginRegister.css";
 import "./styles/asignatura.css";
 import "./styles/horario.css";
 
+// Multi select
+import 'primereact/resources/themes/lara-light-indigo/theme.css'; // El tema
+import 'primereact/resources/primereact.min.css';                // Estilos core
+import 'primeicons/primeicons.css';                             // Iconos
+
+
 function App() {
   return (
     <AppProviders>

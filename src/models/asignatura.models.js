@@ -20,10 +20,10 @@ const asignaturaSchema = new mongoose.Schema({
         max: 12,
     },
     dificultad: {
-        type: Number,
+        type: String,
         required: true,
         trim: true,
-        enum: [1, 2, 3, 4, 5],
+        enum: ['baja', 'media', 'moderada', 'alta', 'critica'],
     },
     cuatrimestre: {
         type: String,
@@ -34,6 +34,17 @@ const asignaturaSchema = new mongoose.Schema({
 }, {
     timestamps: true
 })
+
+// En el modelo Asignatura.js
+asignaturaSchema.virtual('itinerarios_detallados', {
+    ref: 'Itinerario',      // El modelo donde buscar
+    localField: '_id',      // Campo de Asignatura
+    foreignField: 'asignatura', // Campo en Itinerario que referencia a Asignatura
+});
+
+// Asegúrate de que los virtuals se incluyan en el JSON
+asignaturaSchema.set('toObject', { virtuals: true });
+asignaturaSchema.set('toJSON', { virtuals: true });
 
 // me permite interactuar con el objeto 
 export default mongoose.model('Asignatura', asignaturaSchema)
