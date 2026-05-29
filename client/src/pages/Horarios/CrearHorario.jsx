@@ -6,6 +6,9 @@ import { AsignaturaContext } from '../../context/AsignaturaContext';
 import { useAuth } from '../../context/AuthContext';
 import { crearHorarioRequest } from '../../api/horario';  
 
+import Navbar from '../../components/Navbar';
+import MenuLateral from '../../components/MenuLateral';
+
 function CrearHorario() {
   const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext);
   const { user, isAuthenticated, logout, loading } = useAuth();
@@ -65,46 +68,15 @@ function CrearHorario() {
   return (
 
     <div className="contenedor-principal-asignaturas">
+
+         
+      <div className='organizar-nabvar-menu'>
+        <MenuLateral />    
+        <Navbar />   
+      </div>
+
+
       <div className='cabecera-horario'>
-
-
-
-        <div className='enlaces-horario'>
-
-          <Link to="/" className="enlace-individual">
-            Inicio
-          </Link>  
-          
-          {!isAuthenticated ? (
-            <>
-              <Link to="/login" className="enlace-individual">
-                Inicio de sesión
-              </Link>
-
-              <Link to="/register" className="enlace-individual">
-                Registrarte
-              </Link>
-            </>
-          ) : (
-            <> 
-              <button 
-                onClick={() => logout()} 
-                className="enlace-individual"
-              >
-                Cerrar sesión 
-              </button>
-            </>
-          )} 
-
-          <Link to="/horarios" className="enlace-individual">
-            Ver horarios
-          </Link>  
-
-          <Link to="/asignaturas" className="enlace-individual">
-            Ver listado a signaturas 
-          </Link> 
-
-        </div>
 
         <div className='titulo-vista-horarios'>
           <h1>Creación de un horario</h1>

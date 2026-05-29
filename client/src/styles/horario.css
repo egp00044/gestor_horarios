@@ -2,6 +2,45 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ==========================================================================
+  1. REGISTRO DE LAS FUENTES
+  ========================================================================== */
+
+/* --- REGISTRAR LA FUENTE NORMAL --- */
+@font-face {
+  font-family: 'Alte Haas Grotesk';
+  src: url('fonts/AlteHaasGroteskRegular.woff2') format('woff2');
+  font-weight: normal; /* Indica que este archivo es para texto normal */
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --- REGISTRAR LA FUENTE EN NEGRITA --- */
+@font-face {
+  font-family: 'Alte Haas Grotesk';
+  src: url('fonts/AlteHaasGroteskBold.woff2') format('woff2');
+  font-weight: bold; /* Indica que este archivo es para cuando uses 'font-weight: bold' o etiquetas <strong> */
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Iosevka Charon';
+  src: url('./fonts/IosevkaCharon-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Iosevka Charon';
+  src: url('./fonts/IosevkaCharon-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+
 /* ========================
    ESTILOS DE LAS VISTAS DE HORARIO
    ======================== */
@@ -9,14 +48,16 @@
 /* Estilos generales */
 .contenedor-principal-horario {
   display: flex;
-  flex-direction: column;     /* Alineación en filas (horizontal) */
-  flex-wrap: nowrap;         /* Permite que los elementos se envuelvan en varias filas si no caben */
   padding: 1rem;
   width: 100%;
   min-height: 100%;
-  background-color:#e0cfbb;
-  gap: 20px; /* espacio entre cabecera y lista */
 
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  align-items: center; 
+  flex-direction: column;     /* Alineación en filas (horizontal) */
+  flex-wrap: nowrap;         /* Permite que los elementos se envuelvan en varias filas si no caben */
+  gap: 20px; /* espacio entre cabecera y lista */
+  
 }
 
 .cabecera-horario {
@@ -59,6 +100,7 @@
 }
 
 .listado-horarios {
+  width: 80%;
   display: flex;
   flex-direction: column;
   gap: 2rem;
@@ -79,39 +121,167 @@
 
 /* Tarjetas de horarios */
 .caja-horario {
-  background-color: rgba(168, 104, 52, 0.5);
-  padding: 1.5rem;
+  background-color:#DCD2C6;
+  padding: 1.5rem; /* Margen interno entre la contenedor principal y los hijos */
   border-radius: 12px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  display: flex; /* Activo el flexbox */
+  flex-direction: column; /* Coloco a los hijos el fila */
 }
 
 .titulo-horario-individual{
+   padding: 1.5rem;
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  display: flex; /* Activo el flexbox */
+  flex-direction: row; /* Coloco a los hijos el fila */
+  gap: 1rem;
+  justify-content: space-between;
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-family: 'Iosevka Charon';
   color: #A86834;
   font-weight: bold;
   font-size: 1.8rem;
 }
 
-.matriz-horario {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
+.botones-edicion-horario{
+  padding: 1rem;
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  display: flex; /* Activo el flexbox */
+  flex-direction: row; /* Coloco a los hijos el fila */
+  gap: 1rem;
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-family: 'Iosevka Charon';
+  color: #A86834;
+  font-weight: bold;
+  font-size: 1.8rem;
 }
+
+
+  .matriz-horario {
+    /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
 
 .fila-horario {
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;
   gap: 0.5rem;
 }
 
-.celda-horario {
+.celda-horario-dias {
   flex: 1;
   height: 60px;
-  background-color: #A86834;
-  color: white;
+  border-radius: 6px;
+  background-color: #AF5856;
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-size: x-large;  /* tamaño de la fuente */
+  font-weight: bold;
+  color: white;
+}
+
+
+.celda-horario-horas {
+  display: flex;
+  flex: 1;
+  height: 60px;
   align-items: center;
   justify-content: center;
   border-radius: 6px;
+  background-color: #AF5856;
+  
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-size: x-large;  /* tamaño de la fuente */
   font-weight: bold;
+  color: white;
+}
+
+
+.celda-horario {
+  flex: 1;
+  /*height: 60px;*/
+  width: max-content; 
+  max-width: 100%;
+  height: auto;         /* alto justo al contenido */
+  border-radius: 6px;
+  background-color: #CD9888;
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* Eje horizontal */
+  justify-content: center; /* Eje vertical */
+  gap: 0.5rem;
+}
+
+
+.celda-horario-titulo-asignatura {
+  flex: 1;
+  width: 100%;      
+  height: auto;         /* alto justo al contenido */
+  border-radius: 6px;
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* Eje horizontal */
+  justify-content: center; /* Eje vertical */
+  padding: 0.15rem;
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-family: 'Iosevka Charon';
+  font-size: medium;  /* tamaño de la fuente */
+  font-weight: bold;
+  color: white;
+}
+
+
+.celda-horario-caracteristicas-asignatura {
+  flex: 1;
+  width: 100%;      
+  height: auto;         /* alto justo al contenido */
+  border-radius: 6px;
+  margin: 5px;
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start; /* Eje horizontal */
+  justify-content: center; /* Eje vertical */
+  gap: 10px;
+
+}
+
+.celda-horario-asignatura-informacion {
+  flex: 1;
+  height: auto;         /* alto justo al contenido */
+  border-radius: 6px;
+  background-color: #42D78780;
+  padding: 0.15rem;
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-family: 'Iosevka Charon';
+  text-align: center;
+  font-size: smaller;  /* tamaño de la fuente */
+  font-weight: bold;
+  color: white;
+
 }
 
 .formulario-creacion-horario{

@@ -11,7 +11,9 @@ import EditarHorario from "./pages/Horarios/EditarHorario.jsx";
 import HomePage from "./pages/HomePage.jsx";
 import ProtectedRoute from './ProtectedRoute.jsx';
 
+
 import "./styles/index.css";
+import "./styles/homePage.css";
 import "./styles/loginRegister.css";
 import "./styles/asignatura.css";
 import "./styles/horario.css";

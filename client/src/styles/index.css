@@ -2,34 +2,98 @@
 @tailwind components;
 @tailwind utilities;
 
+
+/* ==========================================================================
+  1. REGISTRO DE LAS FUENTES
+  ========================================================================== */
+
+/* --- REGISTRAR LA FUENTE NORMAL --- */
+@font-face {
+  font-family: 'Alte Haas Grotesk';
+  src: url('fonts/AlteHaasGroteskRegular.woff2') format('woff2');
+  font-weight: normal; /* Indica que este archivo es para texto normal */
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --- REGISTRAR LA FUENTE EN NEGRITA --- */
+@font-face {
+  font-family: 'Alte Haas Grotesk';
+  src: url('fonts/AlteHaasGroteskBold.woff2') format('woff2');
+  font-weight: bold; /* Indica que este archivo es para cuando uses 'font-weight: bold' o etiquetas <strong> */
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Iosevka Charon';
+  src: url('./fonts/IosevkaCharon-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Iosevka Charon';
+  src: url('./fonts/IosevkaCharon-Bold.ttf') format('truetype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 body{
     width: 100%;             /* ocupa todo el ancho disponible */
-    background-color: green;
+    background-color: #5C1E18;
     /*background-color: #DCD2C6   ;*/
     color: rgb(0, 0, 0);
 }
 
-.home-page{
+.organizar-nabvar-menu{
   display: flex;
-  flex-direction: column;  /* hijos en columna (arriba a abajo) */
-  min-height: 100vh; /* ocupa toda la pantalla */
-  width: 100%;             /* ocupa todo el ancho disponible */
-  gap: 0;
-  margin-bottom: 0;
+  width: 100vw;        /* Ocupa el 100% del ancho de la ventana gráfica (Viewport Width) */
+  box-sizing: border-box; /* Evita que el padding o los bordes rompan el ancho total */
+  padding: 0 1rem;     /* Un pequeño colchón a los lados para que no pegue al borde de la pantalla */
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  flex-direction: row;
+  align-items: center; /* Centra verticalmente el botón y la navbar */
+  gap: 13rem;           /* Separa el botón del menú de la barra de navegación */
+
 }
 
 .navbar{
   display: flex;
-  justify-content: space-between;
+  height: 7.2%;  /* ocupa el 7,2% de la pantalla */
+  width: 75%;  /* ocupa el 72% de la pantalla */
+  margin: 1.5rem 0 1.5rem 0; /* margen exterior */
+  box-sizing: border-box;
+  border-radius: 0.7rem; /* Bordes redondeados */
+  background-color: #FAF9F9;
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   align-items: center;
   padding: 0 2rem;
-  height: 60px;
-  width: 100%;  /* ocupa todo el ancho disponible -> en este caso del contenedor padre */
-  margin: 0; /* sin margen exterior */
-  box-sizing: border-box;
-  background-color: #4f46e5;
+  justify-content: flex-end; /* hijos pegados a la derecha */
 
+}
 
+.navbar-nombre-app{
+  margin-right: auto; 
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+}
+
+.nombre-app{
+  display: flex;
+  gap: 1.5rem;
+  align-items: center;
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-family: 'Iosevka Charon';
+  font-size: large; /* tamaño de la fuente */
+  color: #36120B; /* color del texto */
+  font-weight: bold; 
 }
 
 .navbar-enlaces{
@@ -39,33 +103,89 @@ body{
 }
 
 
-.body-home-page{
+.enlace-nabvar {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  transition: background-color 0.3s;
+  margin: 5px 0 5px 0;
+
+/* --- CARACTERÍSTICAS DEL TEXTO --- */
+  text-decoration: none;  
+  font-weight: bold;
+  color: #36120B;
+}
+.enlace-nabvar:hover {
+  color: #FAF9F9;
+  background-color: #5C1E18;
+}
+
+.menu-lateral {
+  position: fixed;      /* se queda fijo en pantalla */
+  top: 0;
+  left: 0;
+  height: 100vh;        /* ocupa toda la altura */
+  width: 260px;
+  background-color: #FAF9F9;
+  padding: 2rem 1.5rem;
+  z-index: 100;
+
+  /* --- ANIMACIÓN --- */
+  transform: translateX(-100%); /* empieza fuera de pantalla a la izquierda */
+  transition: transform 0.3s ease;
+
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;
   flex-direction: column;
-  position: relative;       /*  fluye normal, CON capa propia  */
-  padding: 0 20px;
-  flex: 1; /* ocupa el espacio restante después de la navbar */
-  width: 100%;             /* cada hijo ocupa todo el ancho del padre */
-  margin: 0;               /* sin margen exterior */
-  box-sizing: border-box; 
-  background-color: red;
+  gap: 4rem;
 }
 
-.enlaces {
+.menu-lateral.abierto {
+  transform: translateX(0); /* entra en pantalla */
+}
+
+.menu-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(0, 0, 0, 0.4); /* capa semitransparente */
+  z-index: 99; /* justo debajo del menú */
+}
+
+.exit-menu-lateral{
   display: flex;
-  flex-direction: row;
-  gap: 1rem;
-  margin-bottom: 1.5rem;
-  background-color: yellow;
+  justify-content: flex-end;
 }
 
-.enlace-individual {
-   width: 200px;
-  font-size: 1rem;
-  color: #DCD2C6;
-  text-decoration: none;
-  background-color: #A86834;
-  padding: 0.5rem 1rem;
-  border-radius: 0.5rem;
+
+.elementos-menu-lateral{
+  display: flex;
+  flex-direction: column;
 }
 
+.boton-menu-lateral{
+  width: auto;
+  height: 50px;
+  border-radius: 12px;
+
+  /* --- ALINEACIÓN CON FLEXBOX --- */
+  display: flex;
+  align-items: center;       /* 👇 Centra el texto verticalmente */
+  padding-left: 15px;        /* 👇 Le da el margen deseado desde la izquierda */
+  padding-right: 15px;        /* 👇 Le da el margen deseado desde la izquierda */
+  box-sizing: border-box;    /* Evita que el padding aumente el tamaño del botón */
+  margin: 10px;
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-size: large;
+  text-decoration: none;  
+  color: #36120B;
+}
+.boton-menu-lateral:hover{
+  background-color: #36120B80;  
+  transform: translateY(-6px); 
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  color: #FAF9F9;
+}

@@ -6,6 +6,8 @@ import { AsignaturaContext } from '../../context/AsignaturaContext';
 import { ItinerarioContext } from '../../context/ItinerarioContext';
 import { useAuth } from '../../context/AuthContext';
 
+import Navbar from '../../components/Navbar';
+import MenuLateral from '../../components/MenuLateral';
 
 function HorariosIndex() {
   const { horarios, cargarHorarios, borrarHorario, actualizarHorario } = useContext(HorarioContext); //Cargo los horarios
@@ -55,49 +57,13 @@ function HorariosIndex() {
 
   return (
     <div className="contenedor-principal-horario">
-  
+      
+      <div className='organizar-nabvar-menu'>
+        <MenuLateral />    
+        <Navbar />   
+      </div>
+
       <div className='cabecera-horario'>
-        <div className='enlaces-horario'>
-          <Link to="/" className="enlace-individual">
-            Inicio
-          </Link>  
-
-          {!isAuthenticated ? (
-              <>
-                <Link to="/login" className="enlace-individual">
-                  Inicio de sesión
-                </Link>
-
-                <Link to="/register" className="enlace-individual">
-                  Registrarte
-                </Link>
-              </>
-          ) : (
-              <> 
-                <button 
-                  onClick={() => logout()} 
-                  className="enlace-individual"
-                >
-                  Cerrar sesión 
-                </button>
-              </>
-          )}
-
- 
-
-          <Link to="/crearHorarios" className="enlace-individual">
-            Crear un nuevo horario
-          </Link>  
-
-
-          <Link to="/asignaturas" className="enlace-individual">
-            Ver listado a signaturas 
-          </Link> 
-
-
-
-        </div>
-
         <div className='titulo-vista-horarios'>
           <h1>Listado de horarios</h1>
         </div>
@@ -123,20 +89,21 @@ function HorariosIndex() {
                   <div className="titulo-horario-individual">
                     <strong>{horario.nombre}</strong>
 
-                        <button 
-                          onClick={() => borrarHorario(horario)} 
-                          className="enlace-individual"
-                        >
-                          Eliminar horario 
-                        </button>
-                
+                    <div className='botones-edicion-horario'>
                         <button 
                           onClick={() => navigate(`/editarHorarios/${horario._id}`)} 
                           className="enlace-individual"
                         >
                           Editar horario 
                         </button>
-
+                        
+                        <button 
+                          onClick={() => borrarHorario(horario)} 
+                          className="enlace-individual"
+                        >
+                          Eliminar horario 
+                        </button>
+                      </div>
                   </div>
 
                   <div className="matriz-horario">
@@ -147,7 +114,7 @@ function HorariosIndex() {
                           if (rowIndex === 0) {
                             // Primera fila: mostrar días (menos columna 0)
                             return (
-                              <div key={colIndex} className="celda-horario">
+                              <div key={colIndex} className="celda-horario-dias">
                                 {colIndex === 0 ? '' : diasSemana[colIndex - 1]}
                               </div>
                             );
@@ -156,7 +123,7 @@ function HorariosIndex() {
                           if (colIndex === 0) {
                             // Primera columna: mostrar horas (menos fila 0)
                             return (
-                              <div key={colIndex} className="celda-horario">
+                              <div key={colIndex} className="celda-horario-horas">
                                 {horas[rowIndex - 1]}
                               </div>
                             );
@@ -173,15 +140,18 @@ function HorariosIndex() {
 
                           return (
                             <div key={colIndex} className="celda-horario">
-                              "{itinerarioEncontrado ? (
+                              {itinerarioEncontrado ? (
                                 <>
-                                  <strong>{itinerarioEncontrado.nombre_asignatura || 'Asignatura'}</strong><br />
-                                  {itinerarioEncontrado.hora_inicio} - {itinerarioEncontrado.hora_fin}
-                                  {itinerarioEncontrado.modalidad}
+                                  <div className='celda-horario-titulo-asignatura'>{itinerarioEncontrado.nombre_asignatura || 'Asignatura'}</div>
+                                  <div className='celda-horario-caracteristicas-asignatura'>
+                                    <div className='celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
+                                    <div className='celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
+                                    <div className='celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
+                                  </div>
                                 </>
                               ) : (
                                 <>&nbsp;</>  // celda vacía
-                              )}"
+                              )}
                             </div>
                           );
                         })}

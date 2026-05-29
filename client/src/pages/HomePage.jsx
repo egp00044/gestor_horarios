@@ -1,67 +1,53 @@
 import React, { useContext, useEffect } from 'react';
 import {Link, useNavigate} from 'react-router-dom';
-
 import { useAuth } from '../context/AuthContext';
+
+import Navbar from '../components/Navbar';
+import MenuLateral from '../components/MenuLateral';
 
 function HomePage(){
     const { isAuthenticated, loading, user , logout} = useAuth();
 
-    // BLOQUEO ESENCIAL: Si está verificando el token, no renderices nada (o un spinner)
     if (loading) return null;
 
     return (
         <div className='home-page'>
 
-          <div className='navbar'>
-            
-            <div className='navbar-logo'>
-              <Link to="/" className="enlace-individual">Inicio</Link>  
-            </div>
-
-            <div className='navbar-enlaces'>
-              {!isAuthenticated ? (
-                <>
-                  <Link to="/login" className="enlace-individual">
-                    Inicio de sesión
-                  </Link>
-  
-                  <Link to="/register" className="enlace-individual">
-                    Registrarte
-                  </Link>
-                </>
-              ) : (
-                  <> 
-                    {/* Usamos un Link pero capturamos el click para ejecutar la lógica */}
-                    <Link to="/" className="enlace-individual" 
-                      onClick={() => {
-                        logout();
-                      }}
-                    >
-                      Cerrar sesión 
-                    </Link>
-                  </>
-              )}
-            </div>
-
-
+          <div className='organizar-nabvar-menu'>
+            <MenuLateral />    
+            <Navbar />   
           </div>
-
+          
           <div className='body-home-page'>
-            <div className='enlaces'>
-        
-            
-              <Link to="/horarios" className="enlace-individual">
-                  Ver horarios
-              </Link>  
+            <div className='home-page-bloques-principales'>
 
-              
-              <Link to="/crearHorarios" className="enlace-individual">
-                Crear un nuevo horario
-              </Link> 
 
-              <Link to="/asignaturas" className="enlace-individual">
-                Ver listado a signaturas 
-              </Link> 
+
+              <div className='home-page-bloque-texto'>
+                <div className='home-page-texto-principal'>
+                    LORE IPSUM LORE IPSUM LORE 
+                </div>
+
+                <div className='home-page-sub-texto-principal'>
+                    LORE IPSUM LORE IPSUM LORE IPSUM LORE IPSUM LORE IPSUM LORE IPSUM LORE IPSUM 
+                </div>
+
+              </div>
+
+              <div className='home-page-bloque-botones'>
+                <Link to="/horarios" className="home-page-boton-ver-horario">
+                    Ver horarios
+                </Link>  
+
+                
+                <Link to="/crearHorarios" className="home-page-boton-crear-horario">
+                  Crear un nuevo horario
+                </Link> 
+
+                <Link to="/asignaturas" className="home-page-boton-ver-asignaturas">
+                  Ver listado a signaturas 
+                </Link> 
+              </div>
 
 
             </div>
