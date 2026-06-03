@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 function Navbar() {
-  const { isAuthenticated, logout } = useAuth();
+  const { isAuthenticated, logout, user } = useAuth();
 
   return(
 
@@ -25,13 +25,9 @@ function Navbar() {
             ) : (
                 <> 
                 {/* Usamos un Link pero capturamos el click para ejecutar la lógica */}
-                <Link to="/" className="enlace-nabvar" 
-                    onClick={() => {
-                    logout();
-                    }}
-                >
-                    Perfil 
-                </Link>
+                <p className="text-xl font-semibold mb-4">
+                    {user.username}!
+                </p>
                 </>
             )}
         </div>

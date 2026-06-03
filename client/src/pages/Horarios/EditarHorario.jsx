@@ -2,17 +2,23 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Link,  useNavigate, useParams } from 'react-router-dom';
 
 import { HorarioContext } from '../../context/HorarioContext';
-import { AsignaturaContext } from '../../context/AsignaturaContext';
 import { horarioListRequest, updateHorarioRequest } from '../../api/horario';  
+import { AsignaturaContext } from '../../context/AsignaturaContext';
 import { ItinerarioContext } from '../../context/ItinerarioContext';
 import { useAuth } from '../../context/AuthContext';
 
+import Navbar from '../../components/Navbar';
+import MenuLateral from '../../components/MenuLateral';
+
 function EditarHorario() {
-  const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext);
+  const {horarios, cargarHorarios, borrarHorario, actualizarHorario} = useContext(HorarioContext); //Cargo los horarios
+  const {asignaturas, cargarAsignaturas } = useContext(AsignaturaContext);
+  const {itinerarios, cargarItinerarios } = useContext(ItinerarioContext); //Cargo los itinerarios
+  const {user, isAuthenticated, logout, loading } = useAuth();
+
   const [asignaturasSeleccionadas, setAsignaturasSeleccionadas] = useState([]);
-  const { horarios, cargarHorarios, borrarHorario, actualizarHorario} = useContext(HorarioContext); //Cargo los horarios
   const [nombreHorario, setNombreHorario] = useState('');
-  const { user, isAuthenticated, logout, loading } = useAuth();
+  const [menuAbierto, setMenuAbierto] = useState(false);
   const { id } = useParams(); // Si hay ID, estamos editando
 
   const navigate = useNavigate();
@@ -29,24 +35,27 @@ function EditarHorario() {
 
     cargarHorarios();
     cargarAsignaturas();
-
+    cargarItinerarios();
 
   }, [isAuthenticated, user]);
 
-    useEffect(() => {
-        // Si hay un ID en la URL, buscamos el horario en nuestra lista
-        if (id && horarios) {
-            const horarioEncontrado = horarios.find(h => h._id === id);
-        if (horarioEncontrado) {
-            // RELLENAMOS LOS CAMPOS CON LOS DATOS PREVIOS
-            setNombreHorario(horarioEncontrado.nombre || "");
-            
-            // Mapeamos para quedarnos solo con los IDs si vienen como objetos
-            const idsPrevios = horarioEncontrado.asignaturas.map(asig => asig._id || asig);
-            setAsignaturasSeleccionadas(idsPrevios);
-        }
-        }
-    }, [id, horarios]);
+  
+
+
+  useEffect(() => {
+      // Si hay un ID en la URL, buscamos el horario en nuestra lista
+      if (id && horarios) {
+          const horarioEncontrado = horarios.find(h => h._id === id);
+      if (horarioEncontrado) {
+          // RELLENAMOS LOS CAMPOS CON LOS DATOS PREVIOS
+          setNombreHorario(horarioEncontrado.nombre || "");
+          
+          // Mapeamos para quedarnos solo con los IDs si vienen como objetos
+          const idsPrevios = horarioEncontrado.asignaturas.map(asig => asig._id || asig);
+          setAsignaturasSeleccionadas(idsPrevios);
+      }
+      }
+  }, [id, horarios]);
 
   const handleChangeAsignatura = (e) => {
     const opciones = Array.from(e.target.selectedOptions);
@@ -55,7 +64,7 @@ function EditarHorario() {
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
+    if (e) e.preventDefault();
 
     if (asignaturasSeleccionadas.length === 0) {
         alert("Selecciona al menos una asignatura.");
@@ -85,121 +94,198 @@ function EditarHorario() {
     }
   };
 
-    if (loading) {
-        return <div className="cargando">Verificando sesión...</div>;
-    }
+  if (loading) {
+      return <div className="cargando">Verificando sesión...</div>;
+  }
+
+  const horarioActual = horarios.find(h => h._id === id);
+  // Obtener IDs de asignaturas del horario
+  const asignaturasIds = horarioActual.asignaturas.map(a => a._id || a); // si vienen como objetos o solo ids
+
+  // Filtrar itinerarios que tengan asignatura en las asignaturas del horario
+  const itinerariosDelHorario = itinerarios.filter(itin =>
+    asignaturasIds.includes(itin.asignatura._id || itin.asignatura)
+  );
 
 
-    const horariosUsuario = horarios;
-  
 
-    const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
-    const horas = ['08:30-09:30', '09:30-10:30', '10:30-11:30', '12:30-13:30', '13:30-14:30', '14:30-15:30',
-        '15:30-16:30', '16:30-17:30', '17:30-18:30', '18:30-19:30', '19:30-20:30', '20:30-21:30'];
+  const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+  const horas = ['08:30-09:30', '09:30-10:30', '10:30-11:30', '12:30-13:30', '13:30-14:30', '14:30-15:30',
+      '15:30-16:30', '16:30-17:30', '17:30-18:30', '18:30-19:30', '19:30-20:30', '20:30-21:30'];
 
+
+  const [seleccionTemporal, setSeleccionTemporal] = useState([]);
+  const abrirModal = () => {
+    setSeleccionTemporal([...asignaturasSeleccionadas]);
+    setMenuAbierto(true);
+  }
+  const handleAceptar = async() => {
+    setAsignaturasSeleccionadas(seleccionTemporal);
+
+    const datosHorario = {
+      asignaturas: seleccionTemporal,
+      nombre: nombreHorario.trim() !== '' ? nombreHorario : "Sin nombre"
+    };
+    await actualizarHorario(id, datosHorario);
+    setMenuAbierto(false);
+  }
+  const handleCancelar = () => {
+    setSeleccionTemporal([]);
+    setMenuAbierto(false);
+  };
 
 
   return (
-    <div className="contenedor-principal-asignaturas">
+    <div className="contenedor-principal-editar-horario">
+       
+      <div className='organizar-nabvar-menu'>
+        <MenuLateral />    
+        <Navbar />   
+      </div>
 
       <div className='cabecera-horario'>
-
-        <div className='enlaces-horario'>
-          <Link to="/" className="enlace-individual">
-            Inicio
-          </Link>  
-             {!isAuthenticated ? (
-                        <>
-                          <Link to="/login" className="enlace-individual">
-                            Inicio de sesión
-                          </Link>
-          
-                          <Link to="/register" className="enlace-individual">
-                            Registrarte
-                          </Link>
-                        </>
-                    ) : (
-                        <> 
-                          <button 
-                            onClick={() => logout()} 
-                            className="enlace-individual"
-                          >
-                            Cerrar sesión 
-                          </button>
-                        </>
-                    )} 
-
-          <Link to="/horarios" className="enlace-individual">
-            Ver horarios
-          </Link>  
-
-            <Link to="/asignaturas" className="enlace-individual">
-              Ver listado a signaturas 
-            </Link> 
-        </div>
-
         <div className='titulo-vista-horarios'>
           <h1>Edición del horario</h1>
         </div>
-
-
-        {isAuthenticated && user && (
-          <h2 className="text-xl font-semibold mb-4">
-            Hola de nuevo, {user.username}!
-          </h2>
-        )}
-
       </div>
 
-      <form onSubmit={handleSubmit} className='formulario-creacion-horario'>
-        <label htmlFor="nombre" className='texto-titulo-creacion-horario'>Nombre del horario:</label>
-         
-        <div className='cabecera-titulo-horario'>
-          <input
-            type="text"
-            id="nombre"
-            className="intup-nombre-horario"
-            value={nombreHorario}
-            onChange={(e) => setNombreHorario(e.target.value)}
-            placeholder="Ej: Horario de Matemáticas"
-          />
 
-          <button type="submit" className='enlace-individual'>Guardar cambios</button>
-        </div>
+      <div className='contenedor-editar-horario'>
+
+        <div className="contenedor-editar-horario-matriz">
+          
+          <div className="titulo-horario-individual">
+            <input
+              type="text"
+              id="nombre"
+              className="intup-nombre-horario"
+              value={nombreHorario}
+              onChange={(e) => setNombreHorario(e.target.value)}
+              placeholder="Ej: Horario de Matemáticas"
+            />
+
+          </div>
 
 
-        <label htmlFor="asignatura" className='texto-titulo-creacion-horario'>Selecciona una asignatura:</label>
-        <div className='listado-asignaturas-creacion-horario'>
-          {asignaturas.map((asignatura) => {
-            const isChecked = asignaturasSeleccionadas.includes(asignatura._id);
-            return (
-              <label 
-                key={asignatura._id} 
-                className={`caja-asignatura-creacion-horario ${isChecked ? 'seleccionada' : ''}`}
-                style={{ cursor: 'pointer' }}
-              >
-              <input
-                type="checkbox"
-                value={asignatura._id}
-                checked={isChecked}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  setAsignaturasSeleccionadas(prev => 
-                    prev.includes(id)
-                      ? prev.filter(item => item !== id)
-                      : [...prev, id]
+          <div className="matriz-horario">
+            {[...Array(horas.length + 1)].map((_, rowIndex) => (
+              <div key={rowIndex} className="fila-horario">
+
+                {[...Array(diasSemana.length + 1)].map((_, colIndex) => {
+                  if (rowIndex === 0) {
+                    // Primera fila: mostrar días (menos columna 0)
+                    return (
+                      <div key={colIndex} className="celda-horario-dias">
+                        {colIndex === 0 ? '' : diasSemana[colIndex - 1]}
+                      </div>
+                    );
+                  }
+
+                  if (colIndex === 0) {
+                    // Primera columna: mostrar horas (menos fila 0)
+                    return (
+                      <div key={colIndex} className="celda-horario-horas">
+                        {horas[rowIndex - 1]}
+                      </div>
+                    );
+                  }
+
+                  // Celdas con itinerarios: busco el itinerario que coincida con el día y hora
+                  const diaActual = diasSemana[colIndex - 1];
+                  const horaInicioActual = horas[rowIndex - 1].split('-')[0]; 
+
+                    
+                  const itinerarioEncontrado = itinerariosDelHorario.find(itin => {
+                    return itin.dia === diaActual && itin.hora_inicio === horaInicioActual;
+                  });
+
+                  return (
+                    <div key={colIndex} className="celda-horario">
+                      {itinerarioEncontrado ? (
+                        <>
+                          <div className='celda-horario-titulo-asignatura'>{itinerarioEncontrado.nombre_asignatura || 'Asignatura'}</div>
+                          <div className='celda-horario-caracteristicas-asignatura'>
+                            <div className='celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
+                            <div className='celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
+                            <div className='celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
+                          </div>
+                        </>
+                      ) : (
+                        <>&nbsp;</>  // celda vacía
+                      )}
+                    </div>
                   );
-                }}
-                style={{ display: 'none' }} // Ocultamos el checkbox
-              />
-                {asignatura.nombre}
-              </label>
-            );
-          })}
+                })}
+              </div>
+            ))}
+          </div>
         </div>
 
-        
-      </form>
+
+        <div className='botones-editar-horarios'>
+          <button type="button" className='boton-guardar-horario-editado' onClick={handleSubmit} >Guardar cambios</button>
+
+          <div className="contenedor-menu-desplegable">
+            
+            <button className='boton-editar-horario-desplegable' onClick={abrirModal}>
+              Editar Asignaturas
+            </button>
+
+            {menuAbierto && (
+              <div className="modal-desplegable" onClick={handleCancelar}>
+              <div className="modal-ventana" onClick={(e) => e.stopPropagation()}>
+
+
+                  <form className='formulario-edicion-horario'>
+                    <label htmlFor="asignatura" className='texto-titulo-creacion-horario'>
+                      Selecciona una asignatura:
+                    </label>
+
+                    <div className='edicion-horario-listado-asignaturas'>
+                      {asignaturas.map((asignatura) => {
+                        const isChecked = seleccionTemporal.includes(asignatura._id);
+                        return (
+                          <label 
+                            key={asignatura._id} 
+                            className={`edicion-horario-caja-asignatura ${isChecked ? 'seleccionada' : ''}`}
+                            style={{ cursor: 'pointer' }}
+                          >
+                          <input
+                            type="checkbox"
+                            value={asignatura._id}
+                            checked={isChecked}
+                            
+                            onChange={(e) => {
+                              const asigId = e.target.value;
+                              setSeleccionTemporal(prev => 
+                                prev.includes(asigId)
+                                  ? prev.filter(item => item !== asigId)
+                                  : [...prev, asigId]
+                              );
+                            }}
+                            style={{ display: 'none' }} // Ocultamos el checkbox
+                          />
+                            {asignatura.nombre}
+                          </label>
+                        );
+                      })}
+                    </div>
+                  </form>
+
+                  <div className="modal-botones">
+                    <button onClick={handleCancelar}>Cancelar</button>
+                    <button onClick={handleAceptar}>Aceptar</button>
+                  </div>
+
+
+                </div>
+              </div>
+
+            )}
+
+          </div>        
+        </div>
+      </div>
     </div>
   );
 }

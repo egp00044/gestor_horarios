@@ -66,8 +66,7 @@ function CrearHorario() {
 
 
   return (
-
-    <div className="contenedor-principal-asignaturas">
+    <div className="contenedor-principal-crear-horario">
 
          
       <div className='organizar-nabvar-menu'>
@@ -77,29 +76,20 @@ function CrearHorario() {
 
 
       <div className='cabecera-horario'>
-
         <div className='titulo-vista-horarios'>
           <h1>Creación de un horario</h1>
         </div>
-
-
-        {isAuthenticated && user && (
-          <h2 className="text-xl font-semibold mb-4">
-            Hola de nuevo, {user.username}!
-          </h2>
-        )}
-
       </div>
 
     
 
-      <label htmlFor="nombre" className='texto-titulo-creacion-horario'>Seleccione los requisitos:</label>
+      <label htmlFor="nombre" className='creacion-horario-texto-titulo'>Seleccione los requisitos:</label>
 
-        <div className='filtros-asignaturas-creacion-horario'>
+        <div className='creacion-horario-filtros-asignaturas'>
         
             <select value={filtros.curso}
                     onChange={(e) =>handleFiltro('curso', e.target.value)}
-                    className= "caja-filtros-asignaturas-creacion-horario"
+                    className= "creacion-horario-caja-filtros-asignaturas"
             >
               <option value="todos">Todos los cursos</option>
               <option value="1">Primero</option>
@@ -110,7 +100,7 @@ function CrearHorario() {
 
             <select value={filtros.dificultad}
                     onChange={(e) =>handleFiltro('dificultad', e.target.value)}
-                    className= "caja-filtros-asignaturas-creacion-horario"
+                    className= "creacion-horario-caja-filtros-asignaturas"
             >
               <option value="todos">Todas las dificultades</option>
               <option value="baja">Baja</option>
@@ -122,23 +112,21 @@ function CrearHorario() {
 
             <select value={filtros.cuatrimestre}
                     onChange={(e) =>handleFiltro('cuatrimestre', e.target.value)}
-                    className= "caja-filtros-asignaturas-creacion-horario"
+                    className= "creacion-horario-caja-filtros-asignaturas"
             >
               <option value="todos">Todos los cuatrimestres</option>
               <option value="1">Primero</option>
               <option value="2">Segundo</option>        
             </select>
 
-            <button onClick={() => setFiltros({ turno: 'todos', curso: 'todos' })}>
+            <button onClick={() => setFiltros({ turno: 'todos', curso: 'todos', dificultad: 'todos', cuatrimestre: 'todos' })}>
               Limpiar filtros
             </button>
       </div>
 
 
       <form onSubmit={handleSubmit} className='formulario-creacion-horario'>
-
-
-        <label htmlFor="nombre" className='texto-titulo-creacion-horario'>Nombre del horario:</label>
+        <label htmlFor="nombre" className='creacion-horario-texto-titulo'>Nombre del horario:</label>
         
         <div className='cabecera-titulo-horario'>
           <input
@@ -154,14 +142,14 @@ function CrearHorario() {
         </div>
 
 
-        <label htmlFor="asignatura" className='texto-titulo-creacion-horario'>Selecciona una asignatura:</label>
-        <div className='listado-asignaturas-creacion-horario'>
+        <label htmlFor="asignatura" className='creacion-horario-texto-titulo'>Selecciona una asignatura:</label>
+        <div className='creacion-horario-listado-asignaturas'>
           {asignaturasFiltradas.map((asignatura) => {
             const isChecked = asignaturasSeleccionadas.includes(asignatura._id);
             return (
               <label 
                 key={asignatura._id} 
-                className={`caja-asignatura-creacion-horario ${isChecked ? 'seleccionada' : ''}`}
+                className={`creacion-horario-caja-asignatura ${isChecked ? 'seleccionada' : ''}`}
                 style={{ cursor: 'pointer' }}
               >
               <input

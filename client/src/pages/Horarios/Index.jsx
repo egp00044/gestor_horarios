@@ -2,6 +2,7 @@ import React, { useContext, useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { HorarioContext } from '../../context/HorarioContext';
+import { horarioListRequest, updateHorarioRequest } from '../../api/horario';  
 import { AsignaturaContext } from '../../context/AsignaturaContext';
 import { ItinerarioContext } from '../../context/ItinerarioContext';
 import { useAuth } from '../../context/AuthContext';
@@ -69,7 +70,8 @@ function HorariosIndex() {
         </div>
       </div>
 
-      <div className="listado-horarios">
+
+      <div className="contenedor-listado-horarios">
         {horariosUsuario.length > 0 ? (
           horariosUsuario.map((horario) => {
             // Obtener IDs de asignaturas del horario
@@ -79,8 +81,6 @@ function HorariosIndex() {
             const itinerariosDelHorario = itinerarios.filter(itin =>
               asignaturasIds.includes(itin.asignatura._id || itin.asignatura)
             );
-
-
 
             return (
               <div key={horario._id}>
