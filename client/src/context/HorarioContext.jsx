@@ -1,5 +1,5 @@
 import { createContext, useState, useEffect, useContext } from "react";
-import { crearHorarioRequest, horarioListRequest, deteleHorarioRequest, updateHorarioRequest } from "../api/horario";
+import { crearHorarioRequest, crearHorariosPersonalizadosRequest, horarioListRequest, deteleHorarioRequest, updateHorarioRequest } from "../api/horario";
 
 // Creamos el contexto
 export const HorarioContext = createContext();
@@ -52,6 +52,23 @@ export const HorarioProvider = ({ children }) => {
     }
   };
 
+  const crearHorariosPersonalizados = async (parametros, preferencias, isAuthenticated, navigate) => {
+    try {
+      
+      alert("Horario de invitado guardado en este navegador.");      
+
+      const response = await crearHorariosPersonalizadosRequest({ ...parametros, preferencias });
+      setSoluciones(response.data);
+      setPasoActual(5);
+
+      alert("Horarios creados correctamente.");
+      navigate('/horarios');
+    } catch (error) {
+      console.error(error);
+      alert("Hubo un error al crear el horario.");
+    }
+  };
+
   const borrarHorario = async (horario, isAuthenticated) => {
     try {
       await deteleHorarioRequest(horario._id);
@@ -91,7 +108,7 @@ export const HorarioProvider = ({ children }) => {
   }, []);
 
   return (
-    <HorarioContext.Provider value={{ horarios, cargarHorarios, crearHorario, borrarHorario ,actualizarHorario  }}>
+    <HorarioContext.Provider value={{ horarios, cargarHorarios, crearHorario, crearHorariosPersonalizados, borrarHorario ,actualizarHorario  }}>
       {children}
     </HorarioContext.Provider>
   );

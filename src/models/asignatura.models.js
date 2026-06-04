@@ -30,7 +30,11 @@ const asignaturaSchema = new mongoose.Schema({
         required: true,
         trim: true,
         enum: ['1', '2', '1 & 2'],
-    }
+    },
+    prerequisitos: [{        
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Asignatura',
+    }],
 }, {
     timestamps: true
 })

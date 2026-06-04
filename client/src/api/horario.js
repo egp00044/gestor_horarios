@@ -12,6 +12,10 @@ export const crearHorarioRequest = async (datos) => {
   return axios.post(`/crearHorario`, datos, { withCredentials: true });
 };
 
+export const crearHorariosPersonalizadosRequest = async (datos) => {
+  return axios.post(`/crearHorariosPersonalizados`, datos, { withCredentials: true });
+};
+
 export const updateHorarioRequest = async (id, newFields) => {
   return axios.put(`/horario/${id}`, newFields, { withCredentials: true });
 };

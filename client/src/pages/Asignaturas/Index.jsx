@@ -91,7 +91,7 @@ function AsignaturasIndex() {
                 <strong>{asignatura.nombre}</strong>
               </div>
 
-              <div className='etiquetas-asignatura'>
+              <div className='contenedor-etiquetas-asignatura'>
 
 
                 <div className='etiqueta-asignatura'>
@@ -114,7 +114,7 @@ function AsignaturasIndex() {
 
               </div>
 
-              <div className='horario-asignatura'>
+              <div className='contenedor-horario-asignatura'>
                 {(() => {
                   const filterItinerarios = itinerarios.filter((it) => {
                     const idDelItinerario = String(it.asignatura?._id || it.asignatura);
@@ -148,9 +148,26 @@ function AsignaturasIndex() {
                       </div> 
                     );
                   }
-       
-                  })()}
-                </div>
+                })()}
+              </div>
+
+              <div className='contenedor-dependencias-asignatura'>
+                  <div className='texto-etiqueta-asignatura'>
+                    {asignatura.prerequisitos.map((preId) => {
+                      const asigRequisito = asignaturas.find(asig => String(asig._id) === String(preId));
+
+                      if (!asigRequisito) return null;
+
+                      return(
+                        <div key={String(preId)}>
+                          <p className='texto_itinerario_asignatura'>
+                            {asigRequisito.nombre}
+                          </p>
+                        </div>
+                      );
+                    })}
+                  </div>
+              </div>
 
               
             </div>

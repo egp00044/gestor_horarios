@@ -4,7 +4,7 @@ import { MultiSelect } from 'primereact/multiselect';
 
 import { AsignaturaContext } from '../../context/AsignaturaContext';
 import { useAuth } from '../../context/AuthContext';
-import { crearHorarioRequest } from '../../api/horario';  
+import { crearHorarioRequest, crearHorariosPersonalizadosRequest } from '../../api/horario';  
 
 import Navbar from '../../components/Navbar';
 import MenuLateral from '../../components/MenuLateral';
@@ -12,7 +12,9 @@ import MenuLateral from '../../components/MenuLateral';
 function CrearHorario() {
   const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext);
   const { user, isAuthenticated, logout, loading } = useAuth();
-  const [asignaturasSeleccionadas, setAsignaturasSeleccionadas] = useState([]);
+  const [asignaturasCursadas, setAsignaturasCursadas] = useState([]);
+  const [asignaturasExcluidas, setAsignaturasExcluidas] = useState([]); 
+  const [asignaturasDeseadas, setAsignaturasDeseadas] = useState([]);
   const [nombreHorario, setNombreHorario] = useState('');
   const [filtros, setFiltros] = useState({
   turno: 'todos',
@@ -20,6 +22,8 @@ function CrearHorario() {
   dificultad: 'todos',
   cuatrimestre: 'todos'
 });
+
+const [soluciones, setSoluciones] = useState([]);
 
   const navigate = useNavigate();
 
@@ -33,148 +37,336 @@ function CrearHorario() {
   const handleSubmit = async (event) => {
     event.preventDefault();
 
-    if (asignaturasSeleccionadas.length === 0) {
-      alert("Selecciona al menos una asignatura.");
+    if (asignaturasCursadas.length === asignaturas.length) {
+      alert("Todas las asignaturas han sido cursadas, ¡Enhorabuena!");
       return;
     }
 
-    const nuevoHorario = { asignaturas: asignaturasSeleccionadas , };
-    if (nombreHorario.trim() !== '') nuevoHorario.nombre = nombreHorario; // Solo incluye el nombre si fue completado   
+    if (asignaturasExcluidas.length === asignaturas.length) {
+      alert("No podemos crear un horario sin asignaturas");
+      return;
+    }
+
+    const parametros = {
+      asignaturasCursadas,
+      asignaturasExcluidas, 
+      asignaturasDeseadas,
+      asignaturas
+    }
+
+    const preferencias = {
+      curso: filtros.curso,
+      turno: filtros.turno,
+      dificultad: filtros.dificultad,
+      cuatrimestre: filtros.cuatrimestre
+    }
 
     try {
-      const token = user?.token || null;  //si el usuario no esta definido (invitado) el modelo por defecto lo "soluciona"
-      await crearHorarioRequest(nuevoHorario, token);
-      alert("Horario creado correctamente.");
-      navigate('/horarios');
+      const token = user?.token || null;
+      console.log("Enviando:", { ...parametros, preferencias });
+
+      const respuesta = await crearHorariosPersonalizadosRequest({ ...parametros, preferencias });
+      alert("Horarios creados correctamente.");
+      setSoluciones(respuesta.data);
+      setPasoActual(5); 
+
     } catch (error) {
       console.error(error);
       alert("Hubo un error al crear el horario_.");
     }
   };
 
-  const handleFiltro = (campo, valor) => {
-  setFiltros(prev => ({ ...prev, [campo]: valor }));
-};
-
-  const asignaturasFiltradas = asignaturas.filter(asig => {
-    if (filtros.curso !== 'todos' && String(asig.curso) !==filtros.curso) return false;
-    if (filtros.dificultad !== 'todos' && String(asig.dificultad) !==filtros.dificultad) return false;
-    if (filtros.cuatrimestre !== 'todos' && asig.cuatrimestre !== filtros.cuatrimestre) return false;
-
-    return true;
-  });
-
+  const [pasoActual, setPasoActual] = useState(1);
 
   return (
+
     <div className="contenedor-principal-crear-horario">
 
-         
       <div className='organizar-nabvar-menu'>
         <MenuLateral />    
         <Navbar />   
       </div>
 
-
       <div className='cabecera-horario'>
         <div className='titulo-vista-horarios'>
-          <h1>Creación de un horario</h1>
+          <h1>Crear horario personalizado</h1>
         </div>
       </div>
 
-    
 
-      <label htmlFor="nombre" className='creacion-horario-texto-titulo'>Seleccione los requisitos:</label>
+      <div className="contenedor-wizard">
+        {pasoActual === 1 && (
+          <div className="paso">
+            <h1> Selecciona las asignaturas ya cursadas</h1>
+            <button className='enlace-individual' onClick={() => setPasoActual(2)}>Siguiente</button>
 
-        <div className='creacion-horario-filtros-asignaturas'>
+            <div className='creacion-horario-listado-asignaturas'>
+              {asignaturas.map((asignatura) => {
+                const isChecked = asignaturasCursadas.includes(asignatura._id);
+                return (
+                  <label 
+                    key={asignatura._id} 
+                    className={`creacion-horario-caja-asignatura ${isChecked ? 'seleccionada' : ''}`}
+                    style={{ cursor: 'pointer' }}
+                  >
+                  <input
+                    type="checkbox"
+                    value={asignatura._id}
+                    checked={isChecked}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      setAsignaturasCursadas(prev => 
+                        prev.includes(id)
+                          ? prev.filter(item => item !== id)
+                          : [...prev, id]
+                      );
+                    }}
+                    style={{ display: 'none' }} // Ocultamos el checkbox
+                  />
+                    {asignatura.nombre}
+                  </label>
+                );
+              })}
+            </div>
+
+          </div>
+        )}
+
+
+        {pasoActual === 2 && (
+          <div className="paso">
+            <h1> Selecciona las asignaturas que no te interese cursar este curso</h1>
+
+            <button className='enlace-individual' onClick={() => setPasoActual(1)}>Anterior</button>         
+            <button className='enlace-individual' onClick={() => setPasoActual(3)}>Siguiente</button>
+
+            <div className='creacion-horario-listado-asignaturas'>
+              {asignaturas
+              .filter(asig => !asignaturasCursadas.includes(asig._id))
+              .map((asignatura) => {
+                const isChecked = asignaturasExcluidas.includes(asignatura._id);
+                return (
+                  <label 
+                    key={asignatura._id} 
+                    className={`creacion-horario-caja-asignatura ${isChecked ? 'seleccionada' : ''}`}
+                    style={{ cursor: 'pointer' }}
+                  >
+                  <input
+                    type="checkbox"
+                    value={asignatura._id}
+                    checked={isChecked}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      setAsignaturasExcluidas(prev => 
+                        prev.includes(id)
+                          ? prev.filter(item => item !== id)
+                          : [...prev, id]
+                      );
+                    }}
+                    style={{ display: 'none' }} // Ocultamos el checkbox
+                  />
+                    {asignatura.nombre}
+                  </label>
+                );
+              })}
+            </div>
+
+
+          </div>
+        )}
+
+
+        {pasoActual === 3 && (
+          <div className="paso">
+            <h1> Selecciona las asignaturas que si te interese cursar este curso</h1>
         
-            <select value={filtros.curso}
-                    onChange={(e) =>handleFiltro('curso', e.target.value)}
-                    className= "creacion-horario-caja-filtros-asignaturas"
-            >
-              <option value="todos">Todos los cursos</option>
-              <option value="1">Primero</option>
-              <option value="2">Segundo</option>        
-              <option value="3">Tercero</option>        
-              <option value="4">Cuatro</option>        
-            </select>
+            <button className='enlace-individual' onClick={() => setPasoActual(2)}>Anterior</button>         
+            <button className='enlace-individual' onClick={() => setPasoActual(4)}>Siguiente</button>
 
-            <select value={filtros.dificultad}
-                    onChange={(e) =>handleFiltro('dificultad', e.target.value)}
-                    className= "creacion-horario-caja-filtros-asignaturas"
-            >
-              <option value="todos">Todas las dificultades</option>
-              <option value="baja">Baja</option>
-              <option value="media">Media</option>        
-              <option value="moderada">Moderada</option>        
-              <option value="alta">Alta</option>        
-              <option value="critica">Crítica</option>        
-            </select>
-
-            <select value={filtros.cuatrimestre}
-                    onChange={(e) =>handleFiltro('cuatrimestre', e.target.value)}
-                    className= "creacion-horario-caja-filtros-asignaturas"
-            >
-              <option value="todos">Todos los cuatrimestres</option>
-              <option value="1">Primero</option>
-              <option value="2">Segundo</option>        
-            </select>
-
-            <button onClick={() => setFiltros({ turno: 'todos', curso: 'todos', dificultad: 'todos', cuatrimestre: 'todos' })}>
-              Limpiar filtros
-            </button>
-      </div>
-
-
-      <form onSubmit={handleSubmit} className='formulario-creacion-horario'>
-        <label htmlFor="nombre" className='creacion-horario-texto-titulo'>Nombre del horario:</label>
-        
-        <div className='cabecera-titulo-horario'>
-          <input
-            type="text"
-            id="nombre"
-            className="intup-nombre-horario"
-            value={nombreHorario}
-            onChange={(e) => setNombreHorario(e.target.value)}
-            placeholder="Ej: Horario de Matemáticas"
-          />
-
-          <button type="submit" className='enlace-individual'>Crear horario</button>
-        </div>
+            <div className='creacion-horario-listado-asignaturas'>
+              {asignaturas
+              .filter(asig => !asignaturasCursadas.includes(asig._id) && !asignaturasExcluidas.includes(asig._id))
+              .map((asignatura) => {
+                const isChecked = asignaturasDeseadas.includes(asignatura._id);
+                return (
+                  <label 
+                    key={asignatura._id} 
+                    className={`creacion-horario-caja-asignatura ${isChecked ? 'seleccionada' : ''}`}
+                    style={{ cursor: 'pointer' }}
+                  >
+                  <input
+                    type="checkbox"
+                    value={asignatura._id}
+                    checked={isChecked}
+                    onChange={(e) => {
+                      const id = e.target.value;
+                      setAsignaturasDeseadas(prev => 
+                        prev.includes(id)
+                          ? prev.filter(item => item !== id)
+                          : [...prev, id]
+                      );
+                    }}
+                    style={{ display: 'none' }} // Ocultamos el checkbox
+                  />
+                    {asignatura.nombre}
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
 
-        <label htmlFor="asignatura" className='creacion-horario-texto-titulo'>Selecciona una asignatura:</label>
-        <div className='creacion-horario-listado-asignaturas'>
-          {asignaturasFiltradas.map((asignatura) => {
-            const isChecked = asignaturasSeleccionadas.includes(asignatura._id);
-            return (
-              <label 
-                key={asignatura._id} 
-                className={`creacion-horario-caja-asignatura ${isChecked ? 'seleccionada' : ''}`}
-                style={{ cursor: 'pointer' }}
+
+        {pasoActual === 4 && (
+          <div className="paso">
+            <h1> Selecciona el curso preferente</h1>
+
+            <button className='enlace-individual' onClick={() => setPasoActual(3)}>Anterior</button>         
+            <button type="button" onClick={handleSubmit} className='enlace-individual'>Crear horario</button>
+
+
+            <div className='creacion-horario-listado-asignaturas'>
+
+              <select value={filtros.curso}
+                onChange={(e) => setFiltros(prev => ({ ...prev, curso: e.target.value }))}
               >
-              <input
-                type="checkbox"
-                value={asignatura._id}
-                checked={isChecked}
-                onChange={(e) => {
-                  const id = e.target.value;
-                  setAsignaturasSeleccionadas(prev => 
-                    prev.includes(id)
-                      ? prev.filter(item => item !== id)
-                      : [...prev, id]
-                  );
-                }}
-                style={{ display: 'none' }} // Ocultamos el checkbox
-              />
-                {asignatura.nombre}
-              </label>
-            );
-          })}
-        </div>
+                <option value="todos">Todos los cursos</option>
+                <option value="1">Primero</option>
+                <option value="2">Segundo</option>        
+                <option value="3">Tercero</option>        
+                <option value="4">Cuatro</option>        
+              </select>
 
-        
-      </form>
+              <select value={filtros.turno}
+                onChange={(e) => setFiltros(prev => ({ ...prev, turno: e.target.value }))}
+              >
+                <option value="todos">Todos los turnos</option>
+                <option value="mañana">Mañanas</option>
+                <option value="tarde">Tardes</option>        
+              </select>
+
+
+              <select value={filtros.dificultad}
+                onChange={(e) => setFiltros(prev => ({ ...prev, dificultad: e.target.value }))}
+              >
+                <option value="todos">Cualquiera</option>
+                <option value="baja">Baja</option>
+                <option value="media">Media</option>       
+                <option value="moderada">Moderada</option>     
+                <option value="alta">Alta</option>       
+                <option value="critica">Critica</option>       
+              </select>
+
+              <select value={filtros.cuatrimestre}
+                onChange={(e) => setFiltros(prev => ({ ...prev, cuatrimestre: e.target.value }))}
+              >
+                <option value="1&2">Cualquiera</option>
+                <option value="1">Primero</option>
+                <option value="2">Sergundo</option>         
+              </select>
+
+            </div>
+          </div>
+        )}
+
+        {pasoActual === 5 && (
+          <div className="paso">
+            <h1>Horarios generados</h1>
+
+            <div className="lista-soluciones">
+              {soluciones.map((solucion, index) => (
+                <div key={index} className="solucion">
+                  <h2>Opción {index + 1}</h2>
+                  <div className="lista-asignaturas-solucion">
+                    {solucion.map((nombre, i) => (
+                      <div key={i} className="asignatura-solucion">
+                        {nombre}
+                      </div>
+                    ))}
+                  </div>
+                  <button onClick={() => guardarHorario(solucion)}>
+                    Guardar este horario
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <button onClick={() => setPasoActual(4)}>Atrás</button>
+          </div>
+        )}
+
+        {/*
+        {pasoActual === 5 && (
+          <div className="paso">
+            <h1> Selecciona el turno preferente</h1>
+
+            <button className='enlace-individual' onClick={() => setPasoActual(4)}>Anterior</button>         
+            <button className='enlace-individual' onClick={() => setPasoActual(6)}>Siguiente</button>
+
+
+            <div className='creacion-horario-listado-asignaturas'>
+
+              <select value={filtros.turno}
+                onChange={(e) => setFiltros(prev => ({ ...prev, turno: e.target.value }))}
+              >
+                <option value="todos">Todos los turnos</option>
+                <option value="mañana">Mañanas</option>
+                <option value="tarde">Tardes</option>        
+              </select>
+            </div>
+          </div>
+        )}
+
+        {pasoActual === 6 && (
+          <div className="paso">
+            <h1> Selecciona la dificultad media deseada</h1>
+
+            <button className='enlace-individual' onClick={() => setPasoActual(5)}>Anterior</button>         
+            <button className='enlace-individual' onClick={() => setPasoActual(7)}>Siguiente</button>
+
+
+            <div className='creacion-horario-listado-asignaturas'>
+
+              <select value={filtros.dificultad}
+                onChange={(e) => setFiltros(prev => ({ ...prev, dificultad: e.target.value }))}
+              >
+                <option value="todos">Cualquiera</option>
+                <option value="baja">Baja</option>
+                <option value="media">Media</option>       
+                <option value="moderada">Moderada</option>     
+                <option value="alta">Alta</option>       
+                <option value="critica">Critica</option>       
+              </select>
+            </div>
+          </div>
+        )}
+
+        {pasoActual === 7 && (
+          <div className="paso">
+            <h1> Selecciona el cuatrimestre a cursar</h1>
+
+            <button className='enlace-individual' onClick={() => setPasoActual(6)}>Anterior</button>  
+            <button type="button" onClick={handleSubmit} className='enlace-individual'>Crear horario</button>
+
+
+            <div className='creacion-horario-listado-asignaturas'>
+
+              <select value={filtros.cuatrimestre}
+                onChange={(e) => setFiltros(prev => ({ ...prev, cuatrimestre: e.target.value }))}
+              >
+                <option value="1&2">Cualquiera</option>
+                <option value="1">Primero</option>
+                <option value="2">Sergundo</option>         
+              </select>
+            </div>
+          </div>
+        )}
+*/}
+
+      </div>
     </div>
+
   );
 }
 

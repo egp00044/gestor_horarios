@@ -112,6 +112,161 @@ export const createHorario = async (req, res) => {
 
 
 /* 
+    Crear todos los horarios posibles con los datos introducidos 
+*/ 
+export const createHorariosPersonalizados = async (req, res) => {
+  try {
+
+    const { asignaturasCursadas, asignaturasExcluidas, asignaturasDeseadas, asignaturas, preferencias } = req.body;
+
+    console.log("BODY RECIBIDO:", preferencias);
+
+    if (!Array.isArray(asignaturas)) {
+      return res.status(400).json({ message: "El campo asignaturas debe ser una lista válida." });
+    }
+    const totalAsignaturas = asignaturas.length;
+
+    if (!Array.isArray(asignaturasCursadas) || asignaturasCursadas.length === totalAsignaturas) {
+      return res.status(400).json({ message: "Ya ha cursado todas las asignaturas" });
+    }
+    if (!Array.isArray(asignaturasExcluidas) || asignaturasExcluidas.length === totalAsignaturas) {
+      return res.status(400).json({ message: "No puede crearse un horario sin asignaturas" });
+    }
+    if (!Array.isArray(asignaturasDeseadas) || asignaturasDeseadas.length >= 15) {
+        return res.status(400).json({ message: "Se han seleccionado demaiadas asignaturas deseadas" });
+    }
+
+
+    let userId;
+    if( req.user ){ 
+        userId = req.user.id; 
+    }else{
+        const invitado = await User.findOne({ role: 'invitado' });
+        if (!invitado) {
+            return res.status(500).json({ message: 'No hay usuario invitado disponible' });
+        }
+        userId = invitado._id;
+    }
+
+    const grafo = construirGrafos(asignaturas, asignaturasCursadas, asignaturasExcluidas, asignaturasDeseadas, preferencias);
+    console.log("GRAFO CONSTRUIDO:");
+
+
+    const tam_horario = 10;
+    const generador = generadorHorarios(grafo, tam_horario);
+
+    // Primeras 5 soluciones
+    const soluciones = [];
+    for (let i = 0; i < 5; i++) {
+        const siguiente = generador.next();
+        if (siguiente.done) break;
+        soluciones.push(siguiente.value);
+    }
+
+    const nombresAsignaturas = soluciones.map(solucion =>
+        solucion.map(id => grafo[id].datos.nombre)
+    );
+    res.json(nombresAsignaturas);
+
+  } catch (error) {
+    console.error("Error al crear las configuraciones de asignaturas", error);
+    res.status(500).json({ message: 'Error al crear las configuraciones de asignaturas' });
+  }
+};
+
+
+const construirGrafos = (asignaturas, asignaturasCursadas, asignaturasExcluidas, asignaturasDeseadas, preferencias) => {
+    const grafo = {};
+
+    for(const asig of asignaturas){
+        if(asignaturasCursadas.includes(asig._id)) continue;
+        if(asignaturasExcluidas.includes(asig._id)) continue;
+        if(preferencias.cuatrimestre !== 'todos' && asig.cuatrimestre !== preferencias.cuatrimestre) continue;
+        
+        const peso = calcularPeso(asig, preferencias, asignaturasDeseadas);
+
+        grafo[asig._id] = {
+            peso, 
+            datos: asig,
+            prerequisitos: asig.prerequisitos.map(p => String(p)),        
+        };
+    }
+    return grafo; 
+}; 
+
+const calcularPeso = (asig, preferencias, asignaturasDeseadas) =>{
+    let peso = 0;
+
+    if (asignaturasDeseadas.includes(String(asig._id))) peso += 5;
+
+    if (asig.turno === preferencias.turno) peso += 3;
+
+    if (asig.curso === preferencias.curso) peso += 3;
+
+    if(preferencias.dificultad === 'todos'){
+        if (asig.dificultad === 'baja' || asig.dificultad === 'critica') peso += 1;
+        else if (asig.dificultad === 'media' || asig.dificultad === 'alta') peso += 2;
+        else peso += 3;
+    }else{
+        if (asig.dificultad === preferencias.dificultad) peso += 3;
+        else peso += 1;
+
+    }
+
+    return peso;
+}
+
+
+function* generadorHorarios(grafo, tam_horario=10){
+    function* backtrack(combinacion, cursadasEnHorario) {
+
+        //CONDICIÓN DE ÉXITO 
+        if(combinacion.length === tam_horario ){
+            yield [...combinacion];
+            return;   
+        }
+
+        //SELECCIÓN DE CANDIDATOS
+        const candidatos = Object.keys(grafo)
+        .filter(id => !combinacion.includes(id)) //no se repiten asignaturas
+        .sort((a,b) => grafo[b].peso - grafo[a].peso); //ordenamos por peso descendente 
+
+
+        //EXPLORACIÓN 
+        for(const id of candidatos){
+            const asig = grafo[id];
+
+            //Podamos si no cumplen los requisitos 
+            const prerequisitosCumplidos = asig.prerequisitos.every(preId =>
+                cursadasEnHorario.includes(preId) || combinacion.includes(preId)
+            );
+            if (!prerequisitosCumplidos) continue;
+
+            //Podamos imposibilidad
+            const restantes = candidatos.filter(c => !combinacion.includes(c));
+            if (combinacion.length + restantes.length < tam_horario) break;
+
+
+            // Aleatoriedad para aportar diversidad 
+            const pesoMaximo = grafo[candidatos[0]].peso; // peso del mejor candidato
+            const esMuyBuenCandidato = asig.peso >= pesoMaximo * 0.9; // top 10% de peso
+
+            if (!esMuyBuenCandidato && Math.random() < 0.8) continue; // 80% de saltarlo
+            // ──────────────────────────────────────────────────────────
+
+
+            yield* backtrack(
+                [...combinacion, id],  // añadimos id a la combinación
+                cursadasEnHorario      // las cursadas no cambian
+            );
+        }
+    }
+    yield* backtrack([], []);
+}
+
+
+
+/* 
     Obtengo un único horario a partir del id recibido
 */ 
 export const getHorario = async (req, res) => {

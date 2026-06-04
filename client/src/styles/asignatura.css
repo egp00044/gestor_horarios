@@ -83,7 +83,7 @@
 }
 
 
-.etiquetas-asignatura {
+.contenedor-etiquetas-asignatura {
   display: flex;            /* Organiza los hijos en fila por defecto */
   flex-direction: row;      /* Asegura la alineación horizontal */
   gap: 5px;                /* Espacio entre los hijos (subcontenedores) */
@@ -111,3 +111,20 @@
   font-size: 0.75rem;
 }
 
+
+
+.contenedor-horario-asignatura {
+  display: flex;            /* Organiza los hijos en fila por defecto */
+  flex-direction: row;      /* Asegura la alineación horizontal */
+  gap: 5px;                /* Espacio entre los hijos (subcontenedores) */
+  padding: 5px;            /* Espacio interno alrededor del contenedor */
+  box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
+}
+
+.contenedor-dependencias-asignatura {
+  display: flex;            /* Organiza los hijos en fila por defecto */
+  flex-direction: row;      /* Asegura la alineación horizontal */
+  gap: 5px;                /* Espacio entre los hijos (subcontenedores) */
+  padding: 5px;            /* Espacio interno alrededor del contenedor */
+  box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
+}
