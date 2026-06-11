@@ -9,65 +9,67 @@
 
 /* Contenedor principal centrado */
 .contenedor-principal-asignaturas {
-  display: flex;
-  flex-direction: column;     /* Alineación en filas (horizontal) */
-  flex-wrap: nowrap;         /* Permite que los elementos se envuelvan en varias filas si no caben */
   padding: 1rem;
   width: 100%;
   min-height: 100%;
-  background-color:#e0cfbb;
-  gap: 20px; /* espacio entre cabecera y lista */
+  background-color:#5C1E18;
 
+/* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  display: flex;
+  flex-direction: column;     /* Alineación en filas (horizontal) */
+  flex-wrap: nowrap;         /* Permite que los elementos se envuelvan en varias filas si no caben */
+  gap: 20px; /* espacio entre cabecera y lista */
 }
 
 .cabecera-asignaturas {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   width: 100%;
   margin-bottom: 2rem;
+  padding: 1rem; /* Ayuda con el espaciado */
+
+/* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  display: flex;  
+  align-items: center;
+  justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
-  padding: 1rem; /* Ayuda con el espaciado */
 }
 
 .titulo-vista-asignaturas {
   flex: 1;
+
+/* --- CARACTERÍSTICAS DEL TEXTO --- */
   text-align: center;
-  color: #A86834;
+  color: #FAF9F9;
   font-weight: bold;
   font-size: 1.5rem;
 }
 
-.enlaces-asignaturas {
-  display: flex;
-  gap: 1rem;
-}
-
-
 .lista-asignaturas {
+  padding-top: 2px;
+  width: 100%;
+
+/* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;
   flex-wrap: wrap;
   gap: 15px;
-  padding-top: 2px;
-  width: 100%;
   justify-content: flex-start;
   justify-content: center;     /* Centra horizontalmente */
 }
 
 .caja-asignatura {
-  background-color: rgba(168, 104, 52, 0.5); /* Color #A86834 con 50% de opacidad */
+  background-color:#FAF9F980; /* Color #A86834 con 50% de opacidad */
   padding: 10px 0px 30px 10px; /* Arriba, derecha, abajo, izquierda */
   border-radius: 0.75rem;               /* Bordes redondeados */
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Sombra ligera para dar profundidad */
-  font-family: 'Inria Sans', sans-serif; /* Tipografía personalizada */
-  color: #393531;                       /* Color del texto */
   transition: transform 0.2s;           /* Suaviza la animación al hacer hover */
   width: 23%;                         /* Establece un ancho fijo para el contenedor */
   height:auto;                         /* La altura se ajusta según el contenido */
   flex-shrink: 0;                       /* Evita que se reduzca en un contenedor flex */
-}
 
+/* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-family: 'Inria Sans', sans-serif; /* Tipografía personalizada */
+  color: #393531;                       /* Color del texto */
+}
 .caja-asignatura:hover {
   transform: translateY(-4px);
 }
@@ -75,35 +77,41 @@
 .titulo-asignatura {
   width: 100%;              /* Ocupa todo el ancho del contenedor */
   margin-bottom: 1rem;
-  color: #A86834;
 
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  color: #5C1E18;
+  white-space: normal;      /* Permite que el texto haga saltos de línea automáticamente */
   word-wrap: break-word;    /* Rompe las palabras largas si es necesario */
   overflow-wrap: break-word;/* Compatible con más navegadores modernos */
-  white-space: normal;      /* Permite que el texto haga saltos de línea automáticamente */
 }
 
-
 .contenedor-etiquetas-asignatura {
+  padding: 5px;            /* Espacio interno alrededor del contenedor */
+  box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
+
+/* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;            /* Organiza los hijos en fila por defecto */
   flex-direction: row;      /* Asegura la alineación horizontal */
   gap: 5px;                /* Espacio entre los hijos (subcontenedores) */
-  padding: 5px;            /* Espacio interno alrededor del contenedor */
-  box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
 }
 
 .etiqueta-asignatura {
-  background-color: #A86834;
+  background-color: #5C1E18;
   padding-left: 8px;
   padding-right: 8px;
-  flex: 0 0  fit-content;          /* No crecer, no encoger, ancho base de 200px */
   height: 30px;            /* Altura en proporción al contenedor padre */
   border-radius: 0.5rem;    /* Bordes redondeados */
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Sombra para dar profundidad */
   box-sizing: border-box;   /* Incluye padding en el ancho/alto total */
-  white-space: nowrap;      /* Evita que el texto se divida en varias líneas */
+
+/* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;                /* Convierte el contenedor en flexbox */
   justify-content: center;     /* Centra horizontalmente */
   align-items: center;         /* Centra verticalmente */
+  flex: 0 0  fit-content;          /* No crecer, no encoger, ancho base de 200px */
+
+/* --- CARACTERÍSTICAS DEL TEXTO --- */
+  white-space: nowrap;      /* Evita que el texto se divida en varias líneas */
 }
 
 .texto-etiqueta-asignatura {
@@ -111,20 +119,22 @@
   font-size: 0.75rem;
 }
 
-
-
 .contenedor-horario-asignatura {
+  padding: 5px;            /* Espacio interno alrededor del contenedor */
+  box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
+
+/* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;            /* Organiza los hijos en fila por defecto */
   flex-direction: row;      /* Asegura la alineación horizontal */
   gap: 5px;                /* Espacio entre los hijos (subcontenedores) */
-  padding: 5px;            /* Espacio interno alrededor del contenedor */
-  box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
 }
 
 .contenedor-dependencias-asignatura {
+  padding: 5px;            /* Espacio interno alrededor del contenedor */
+  box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
+
+/* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;            /* Organiza los hijos en fila por defecto */
   flex-direction: row;      /* Asegura la alineación horizontal */
   gap: 5px;                /* Espacio entre los hijos (subcontenedores) */
-  padding: 5px;            /* Espacio interno alrededor del contenedor */
-  box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
 }

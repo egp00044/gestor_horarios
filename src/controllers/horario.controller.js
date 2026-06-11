@@ -81,17 +81,11 @@ export const createHorario = async (req, res) => {
     let userId;
 
     if( req.user ){ 
-   //      console.log("USUARIO DECODIFICADO:", req.user);
-        //Usuario logeado
+
         userId = req.user.id; 
     }else{
-     //   console.log("INVITADO");
-        //Usuario no logueado -> invitado 
         const invitado = await User.findOne({ role: 'invitado' });
-    //    console.log(" - USUARIO DECODIFICADO", invitado);
-        if (!invitado) {
-            return res.status(500).json({ message: 'No hay usuario invitado disponible' });
-        }
+        if (!invitado) {return res.status(500).json({ message: 'No hay usuario invitado disponible' });}
         userId = invitado._id;
     }
 
@@ -163,10 +157,10 @@ export const createHorariosPersonalizados = async (req, res) => {
         soluciones.push(siguiente.value);
     }
 
-    const nombresAsignaturas = soluciones.map(solucion =>
-        solucion.map(id => grafo[id].datos.nombre)
+    const horariosCompletos = soluciones.map(solucion =>
+        solucion.map(id => grafo[id].datos)
     );
-    res.json(nombresAsignaturas);
+    res.json(horariosCompletos);
 
   } catch (error) {
     console.error("Error al crear las configuraciones de asignaturas", error);
@@ -180,9 +174,9 @@ const construirGrafos = (asignaturas, asignaturasCursadas, asignaturasExcluidas,
 
     for(const asig of asignaturas){
         if(asignaturasCursadas.includes(asig._id)) continue;
-        if(asignaturasExcluidas.includes(asig._id)) continue;
-        if(preferencias.cuatrimestre !== 'todos' && asig.cuatrimestre !== preferencias.cuatrimestre) continue;
-        
+        if(asignaturasExcluidas.includes(asig._id)) continue;        
+        if(preferencias.cuatrimestre.length > 0 && !preferencias.cuatrimestre.includes(asig.cuatrimestre)) continue;
+
         const peso = calcularPeso(asig, preferencias, asignaturasDeseadas);
 
         grafo[asig._id] = {
@@ -199,18 +193,16 @@ const calcularPeso = (asig, preferencias, asignaturasDeseadas) =>{
 
     if (asignaturasDeseadas.includes(String(asig._id))) peso += 5;
 
-    if (asig.turno === preferencias.turno) peso += 3;
+    if (preferencias.turno.length > 0 && preferencias.turno.includes(String(asig.turno))) peso += 3;
+    if (preferencias.curso.length > 0 && preferencias.curso.includes(String(asig.curso))) peso += 3;
 
-    if (asig.curso === preferencias.curso) peso += 3;
-
-    if(preferencias.dificultad === 'todos'){
-        if (asig.dificultad === 'baja' || asig.dificultad === 'critica') peso += 1;
+    if (preferencias.dificultad.length === 0) {
+        if (asig.dificultad === 'moderada') peso += 3;
         else if (asig.dificultad === 'media' || asig.dificultad === 'alta') peso += 2;
-        else peso += 3;
-    }else{
-        if (asig.dificultad === preferencias.dificultad) peso += 3;
         else peso += 1;
-
+    } else {
+        if (preferencias.dificultad.includes(asig.dificultad)) peso += 3;
+        else peso += 1;
     }
 
     return peso;

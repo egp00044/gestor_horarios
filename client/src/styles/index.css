@@ -48,6 +48,9 @@ body{
     color: rgb(0, 0, 0);
 }
 
+
+/*---------------------------------------------- ESTILOS DEL NAVBAR ---------------------------------------- */
+
 .organizar-nabvar-menu{
   display: flex;
   width: 100vw;        /* Ocupa el 100% del ancho de la ventana gráfica (Viewport Width) */
@@ -118,6 +121,8 @@ body{
   color: #FAF9F9;
   background-color: #5C1E18;
 }
+
+/*---------------------------------------------- ESTILOS DEL MENÚ LATERAL ---------------------------------------- */
 
 .menu-lateral {
   position: fixed;      /* se queda fijo en pantalla */

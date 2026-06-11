@@ -57,7 +57,7 @@ function HorariosIndex() {
      '15:30-16:30', '16:30-17:30', '17:30-18:30', '18:30-19:30', '19:30-20:30', '20:30-21:30'];
 
   return (
-    <div className="contenedor-principal-horario">
+    <div className="contenedor-principal-listado-horario">
       
       <div className='organizar-nabvar-menu'>
         <MenuLateral />    
@@ -89,17 +89,17 @@ function HorariosIndex() {
                   <div className="titulo-horario-individual">
                     <strong>{horario.nombre}</strong>
 
-                    <div className='botones-edicion-horario'>
+                    <div className='contenedor-botones-listado-horario'>
                         <button 
                           onClick={() => navigate(`/editarHorarios/${horario._id}`)} 
-                          className="enlace-individual"
+                          className="boton-individual-general"
                         >
                           Editar horario 
                         </button>
                         
                         <button 
                           onClick={() => borrarHorario(horario)} 
-                          className="enlace-individual"
+                          className="boton-individual-general"
                         >
                           Eliminar horario 
                         </button>

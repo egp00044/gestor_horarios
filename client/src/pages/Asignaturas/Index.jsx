@@ -1,30 +1,37 @@
-import React, { useContext, useEffect } from 'react';
+import React, { useContext, useEffect, useState  } from 'react';
 import { Link, useNavigate} from 'react-router-dom';
 
 import { AsignaturaContext } from '../../context/AsignaturaContext';
 import { ItinerarioContext } from '../../context/ItinerarioContext';
 import { useAuth } from '../../context/AuthContext';
 
+import Navbar from '../../components/Navbar';
+import MenuLateral from '../../components/MenuLateral';
 
-  function DetalleItinerario({asignaturaId}) {
-    const { cargarItinerariosPorAsignatura } = useContext(ItinerarioContext); 
+function DetalleItinerario({asignaturaId}) {
+  const { cargarItinerariosPorAsignatura } = useContext(ItinerarioContext); 
 
-    useEffect(() => {
-      const obtenerDatos = async => {
-        const datos = cargarItinerariosPorAsignatura(asignaturaId);
-        setItinerarios(datos);
+  useEffect(() => {
+    const obtenerDatos = async => {
+      const datos = cargarItinerariosPorAsignatura(asignaturaId);
+      setItinerarios(datos);
 
-      };
+    };
 
-      obtenerDatos();
-    }, [asignaturaId]);
-  }
-  
+    obtenerDatos();
+  }, [asignaturaId]);
+}
+
 function AsignaturasIndex() {
   const { asignaturas, cargarAsignaturas } = useContext(AsignaturaContext); // Cargo las asignaturas
   const { itinerarios, cargarItinerarios } = useContext(ItinerarioContext); //Cargo los itinerarios
   const { user, isAuthenticated, logout } = useAuth(); // cargo el usuario registrado si lo estuviera
   
+  const [cursoActual, setCursoActual] = useState(1);
+  const [cuatriActual, setcCuatriActual] = useState(1);
+  
+
+
   const navigate = useNavigate(); 
   
   useEffect(() => {
@@ -34,48 +41,13 @@ function AsignaturasIndex() {
 
   return (
     <div className="contenedor-principal-asignaturas">
+ 
+      <div className='organizar-nabvar-menu'>
+        <MenuLateral />    
+        <Navbar />   
+      </div>
 
       <div className='cabecera-asignaturas'>
-      
-        <div className='enlaces-asignaturas'>
-
-          <Link to="/" className="enlace-individual">
-              Inicio
-          </Link>  
-
-          {!isAuthenticated ? (
-            <>
-              <Link to="/login" className="enlace-individual">
-                Inicio de sesión
-              </Link>
-
-              <Link to="/register" className="enlace-individual">
-                Registrarte
-              </Link>
-            </>
-          ) : (
-            <> 
-              <button 
-                onClick={() => logout()} 
-                className="enlace-individual"
-              >
-                Cerrar sesión 
-              </button>
-            </>
-          )}
-
-
-          <Link to="/horarios" className="enlace-individual">
-            Ver horarios
-          </Link>  
-
-          
-          <Link to="/crearHorarios" className="enlace-individual">
-            Crear un nuevo horario
-          </Link> 
-
-        </div>
-
         <div className='titulo-vista-asignaturas'>
           <h1>Lista de Asignaturas</h1>
         </div>
@@ -85,6 +57,7 @@ function AsignaturasIndex() {
 
       <div className='lista-asignaturas'>
           {asignaturas.map((asignatura) => (
+
             <div key={asignatura._id} className="caja-asignatura">
 
               <div className='titulo-asignatura'>
@@ -160,9 +133,7 @@ function AsignaturasIndex() {
 
                       return(
                         <div key={String(preId)}>
-                          <p className='texto_itinerario_asignatura'>
-                            {asigRequisito.nombre}
-                          </p>
+                          <p>{asigRequisito.nombre}</p>
                         </div>
                       );
                     })}

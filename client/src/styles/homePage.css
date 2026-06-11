@@ -54,7 +54,6 @@
   text-decoration: none; /* no hay decoraciones automáticas */
 }
 
-
 .home-page-texto-principal {
   flex: 1;
   margin: 1.5rem 1.5rem 0 1.5rem; /* Margen del contenedor */
@@ -86,7 +85,6 @@
   text-decoration: none; /* no hay decoraciones automáticas */
 }
 
-
 .home-page-bloque-botones {
   /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex; /* Activo el flexbox */
@@ -100,7 +98,6 @@
   color: #DCD2C6; /* color del texto */
   text-decoration: none; /* no hay decoraciones automáticas */
 }
-
 
 .home-page-boton-ver-horario {
   flex: 0 0 225px; 
@@ -155,9 +152,7 @@
 
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   color: #FAF9F9;
-
 }
-
 
 .home-page-boton-ver-asignaturas {
   flex: 0 0 225px; 
