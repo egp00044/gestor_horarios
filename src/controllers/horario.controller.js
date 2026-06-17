@@ -188,6 +188,7 @@ const construirGrafos = (asignaturas, asignaturasCursadas, asignaturasExcluidas,
     return grafo; 
 }; 
 
+/* LOS PESOS NO SON DEFINITIVOS EL CALCULO DE DIFICULTAD TAMPOCO */
 const calcularPeso = (asig, preferencias, asignaturasDeseadas) =>{
     let peso = 0;
 
