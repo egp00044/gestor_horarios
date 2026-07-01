@@ -41,13 +41,25 @@
   font-display: swap;
 }
 
-body{
-    width: 100%;             /* ocupa todo el ancho disponible */
-    background-color: #5C1E18;
-    /*background-color: #DCD2C6   ;*/
-    color: rgb(0, 0, 0);
+
+html, body {
+  min-height: 100%;
 }
 
+body{
+  width: 100%;             /* ocupa todo el ancho disponible */  
+  min-height: 100vh;
+  /*background: linear-gradient(135deg, #5c1e18, #7c7488 , #4ed8a0);*/
+  background: linear-gradient(135deg, #5c1818, #C8917C , #4ed8a0);
+  /*background: linear-gradient(135deg, #645573 , #C8917C);*/
+  background-attachment: fixed;
+  background-size: 100% 100vh;
+  color:#5c1818;
+}
+
+#root {
+  min-height: 100vh; /* no uses height fijo aquí */
+}
 
 /*---------------------------------------------- ESTILOS DEL NAVBAR ---------------------------------------- */
 
@@ -71,7 +83,7 @@ body{
   margin: 1.5rem 0 1.5rem 0; /* margen exterior */
   box-sizing: border-box;
   border-radius: 0.7rem; /* Bordes redondeados */
-  background-color: #FAF9F9;
+  background-color: #f8f8f9;
 
   /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   align-items: center;
@@ -95,7 +107,6 @@ body{
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-family: 'Iosevka Charon';
   font-size: large; /* tamaño de la fuente */
-  color: #36120B; /* color del texto */
   font-weight: bold; 
 }
 
@@ -106,22 +117,6 @@ body{
 }
 
 
-.enlace-nabvar {
-  padding: 0.5rem 1rem;
-  border-radius: 8px;
-  transition: background-color 0.3s;
-  margin: 5px 0 5px 0;
-
-/* --- CARACTERÍSTICAS DEL TEXTO --- */
-  text-decoration: none;  
-  font-weight: bold;
-  color: #36120B;
-}
-.enlace-nabvar:hover {
-  color: #FAF9F9;
-  background-color: #5C1E18;
-}
-
 /*---------------------------------------------- ESTILOS DEL MENÚ LATERAL ---------------------------------------- */
 
 .menu-lateral {
@@ -130,7 +125,7 @@ body{
   left: 0;
   height: 100vh;        /* ocupa toda la altura */
   width: 260px;
-  background-color: #FAF9F9;
+  background-color: #f8f8f9;
   padding: 2rem 1.5rem;
   z-index: 100;
 
@@ -177,20 +172,21 @@ body{
 
   /* --- ALINEACIÓN CON FLEXBOX --- */
   display: flex;
-  align-items: center;       /* 👇 Centra el texto verticalmente */
-  padding-left: 15px;        /* 👇 Le da el margen deseado desde la izquierda */
-  padding-right: 15px;        /* 👇 Le da el margen deseado desde la izquierda */
+  align-items: center;       /*Centra el texto verticalmente */
+  padding-left: 15px;        /* Le da el margen deseado desde la izquierda */
+  padding-right: 15px;        /* Le da el margen deseado desde la izquierda */
   box-sizing: border-box;    /* Evita que el padding aumente el tamaño del botón */
   margin: 10px;
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-size: large;
   text-decoration: none;  
-  color: #36120B;
+  color: #5c1818;
 }
 .boton-menu-lateral:hover{
-  background-color: #36120B80;  
+  background-color: #5c181880;  
   transform: translateY(-6px); 
 
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
-  color: #FAF9F9;
+  color: #f8f8f9;
+
 }

@@ -381,7 +381,7 @@ const [soluciones, setSoluciones] = useState([]);
                                 const itinerariosEnCelda = itinerarios.filter(itin => {
                                   const idAsignatura = String(itin.asignatura?._id || itin.asignatura).trim();
                                   const diaCoincide = itin.dia?.trim() === diaActual.trim();
-                                  const horaCoincide = itin.hora_inicio?.trim() === horaInicioActual.trim(); // 👈 hora_inicio
+                                  const horaCoincide = itin.hora_inicio?.trim() === horaInicioActual.trim(); 
                                   return idsAsignaturas.includes(idAsignatura) && diaCoincide && horaCoincide;
                                 });
 

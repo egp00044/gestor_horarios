@@ -19,6 +19,7 @@ function EditarHorario() {
   const [asignaturasSeleccionadas, setAsignaturasSeleccionadas] = useState([]);
   const [nombreHorario, setNombreHorario] = useState('');
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [seleccionTemporal, setSeleccionTemporal] = useState([]);
   const { id } = useParams(); // Si hay ID, estamos editando
 
   const navigate = useNavigate();
@@ -98,10 +99,18 @@ function EditarHorario() {
       return <div className="cargando">Verificando sesión...</div>;
   }
 
+  if (!horarios || !itinerarios) {
+    return <div className="cargando">Cargando datos...</div>;
+  }
   const horarioActual = horarios.find(h => h._id === id);
-  // Obtener IDs de asignaturas del horario
-  const asignaturasIds = horarioActual.asignaturas.map(a => a._id || a); // si vienen como objetos o solo ids
 
+  
+  if (!horarioActual) {
+    return <div className="cargando">Cargando horario...</div>;
+  }
+  const asignaturasIds = horarioActual.asignaturas.map(a => a._id || a); // Obtener IDs de asignaturas del horario
+
+  
   // Filtrar itinerarios que tengan asignatura en las asignaturas del horario
   const itinerariosDelHorario = itinerarios.filter(itin =>
     asignaturasIds.includes(itin.asignatura._id || itin.asignatura)
@@ -114,7 +123,6 @@ function EditarHorario() {
       '15:30-16:30', '16:30-17:30', '17:30-18:30', '18:30-19:30', '19:30-20:30', '20:30-21:30'];
 
 
-  const [seleccionTemporal, setSeleccionTemporal] = useState([]);
   const abrirModal = () => {
     setSeleccionTemporal([...asignaturasSeleccionadas]);
     setMenuAbierto(true);
@@ -154,7 +162,7 @@ function EditarHorario() {
 
         <div className="contenedor-editar-horario-matriz">
           
-          <div className="titulo-horario-individual">
+          <div className="edicion-nombre-horario">
             <input
               type="text"
               id="nombre"
@@ -199,6 +207,12 @@ function EditarHorario() {
                     return itin.dia === diaActual && itin.hora_inicio === horaInicioActual;
                   });
 
+        
+                  const asignaturaEncontrada = itinerarioEncontrado ? asignaturas.find(asig =>
+                    String(asig._id) === String(itinerarioEncontrado.asignatura._id || itinerarioEncontrado.asignatura)
+                  ):null;
+                            
+
                   return (
                     <div key={colIndex} className="celda-horario">
                       {itinerarioEncontrado ? (
@@ -206,8 +220,8 @@ function EditarHorario() {
                           <div className='celda-horario-titulo-asignatura'>{itinerarioEncontrado.nombre_asignatura || 'Asignatura'}</div>
                           <div className='celda-horario-caracteristicas-asignatura'>
                             <div className='celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
-                            <div className='celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
-                            <div className='celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
+                            <div className='celda-horario-asignatura-informacion'>cuatri {asignaturaEncontrada.cuatrimestre}</div>
+                            <div className='celda-horario-asignatura-informacion'>curso {asignaturaEncontrada.curso}</div>
                           </div>
                         </>
                       ) : (
@@ -222,61 +236,64 @@ function EditarHorario() {
         </div>
 
 
-        <div className='botones-editar-horarios'>
-          <button type="button" className='boton-guardar-horario-editado' onClick={handleSubmit} >Guardar cambios</button>
+        <div className='contenedor-botones-horario'>
+          <button type="button" className='boton-horario' onClick={handleSubmit} >Guardar cambios</button>
 
           <div className="contenedor-menu-desplegable">
             
-            <button className='boton-editar-horario-desplegable' onClick={abrirModal}>
+            <button className='boton-horario' onClick={abrirModal}>
               Editar Asignaturas
             </button>
 
             {menuAbierto && (
               <div className="modal-desplegable" onClick={handleCancelar}>
-              <div className="modal-ventana" onClick={(e) => e.stopPropagation()}>
+                <div className="modal-ventana" onClick={(e) => e.stopPropagation()}>
 
 
                   <form className='formulario-edicion-horario'>
-                    <label htmlFor="asignatura" className='texto-titulo-creacion-horario'>
-                      Selecciona una asignatura:
-                    </label>
+                    <div className='contenedor-titulo-botones'>
+                      <label htmlFor="asignatura" className='texto-titulo-creacion-horario'>
+                        Selecciona una asignatura:
+                      </label>
 
-                    <div className='edicion-horario-listado-asignaturas'>
-                      {asignaturas.map((asignatura) => {
-                        const isChecked = seleccionTemporal.includes(asignatura._id);
-                        return (
-                          <label 
-                            key={asignatura._id} 
-                            className={`edicion-horario-caja-asignatura ${isChecked ? 'seleccionada' : ''}`}
-                            style={{ cursor: 'pointer' }}
-                          >
-                          <input
-                            type="checkbox"
-                            value={asignatura._id}
-                            checked={isChecked}
-                            
-                            onChange={(e) => {
-                              const asigId = e.target.value;
-                              setSeleccionTemporal(prev => 
-                                prev.includes(asigId)
-                                  ? prev.filter(item => item !== asigId)
-                                  : [...prev, asigId]
-                              );
-                            }}
-                            style={{ display: 'none' }} // Ocultamos el checkbox
-                          />
-                            {asignatura.nombre}
-                          </label>
-                        );
-                      })}
+                      <div className="modal-botones">
+                        <button className='boton-horario' onClick={handleCancelar}>Cancelar</button>
+                        <button className='boton-horario' onClick={handleAceptar}>Aceptar</button>
+                      </div>
+
                     </div>
+                  
+                      <div className='edicion-horario-listado-asignaturas'>
+                        {asignaturas.map((asignatura) => {
+                          const isChecked = seleccionTemporal.includes(asignatura._id);
+                          return (
+                            <label 
+                              key={asignatura._id} 
+                              className={`edicion-horario-caja-asignatura ${isChecked ? 'seleccionada' : ''}`}
+                              style={{ cursor: 'pointer' }}
+                            >
+                            <input
+                              type="checkbox"
+                              value={asignatura._id}
+                              checked={isChecked}
+                              
+                              onChange={(e) => {
+                                const asigId = e.target.value;
+                                setSeleccionTemporal(prev => 
+                                  prev.includes(asigId)
+                                    ? prev.filter(item => item !== asigId)
+                                    : [...prev, asigId]
+                                );
+                              }}
+                              style={{ display: 'none' }} // Ocultamos el checkbox
+                            />
+                              {asignatura.nombre}
+                            </label>
+                          );
+                        })}
+                      </div>
+          
                   </form>
-
-                  <div className="modal-botones">
-                    <button onClick={handleCancelar}>Cancelar</button>
-                    <button onClick={handleAceptar}>Aceptar</button>
-                  </div>
-
 
                 </div>
               </div>

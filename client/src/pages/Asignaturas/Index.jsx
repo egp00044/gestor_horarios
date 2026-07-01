@@ -100,7 +100,7 @@ function AsignaturasIndex() {
                     return <p className='texto_itinerario_asignatura'>No se han encontrado horarios</p>;
                   }else{
                     return(
-                      <div >
+                      <div className='texto_itinerario_asignatura'>
                         <strong>Teoria</strong>
                         {filterItinerarios.filter(it => it.modalidad === 'teoria' ).map((it) => (
                           <div key={it._id} >
@@ -124,22 +124,25 @@ function AsignaturasIndex() {
                 })()}
               </div>
 
-              <div className='contenedor-dependencias-asignatura'>
-                  <div className='texto-etiqueta-asignatura'>
-                    {asignatura.prerequisitos.map((preId) => {
-                      const asigRequisito = asignaturas.find(asig => String(asig._id) === String(preId));
 
-                      if (!asigRequisito) return null;
+              { asignatura.prerequisitos.length > 0 && 
+                <div className='contenedor-dependencias-asignatura'>
 
-                      return(
-                        <div key={String(preId)}>
-                          <p>{asigRequisito.nombre}</p>
-                        </div>
-                      );
-                    })}
-                  </div>
-              </div>
+                    <div className='texto-dependencias-asignatura'>
+                      <p><strong>Asignaturas previas</strong></p>
+                      {asignatura.prerequisitos.map((preId) => {
+                        const asigRequisito = asignaturas.find(asig => String(asig._id) === String(preId));
+                        if (!asigRequisito) return null;
 
+                        return(
+                          <div key={String(preId)}>
+                            <p> - {asigRequisito.nombre}</p>
+                          </div>
+                        );
+                      })}
+                    </div>
+                </div>
+              }
               
             </div>
           ))}

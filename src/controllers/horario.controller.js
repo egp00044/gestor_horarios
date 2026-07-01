@@ -192,7 +192,7 @@ const construirGrafos = (asignaturas, asignaturasCursadas, asignaturasExcluidas,
 const calcularPeso = (asig, preferencias, asignaturasDeseadas) =>{
     let peso = 0;
 
-    if (asignaturasDeseadas.includes(String(asig._id))) peso += 5;
+    if (asignaturasDeseadas.includes(String(asig._id))) peso += 10;
 
     if (preferencias.turno.length > 0 && preferencias.turno.includes(String(asig.turno))) peso += 3;
     if (preferencias.curso.length > 0 && preferencias.curso.includes(String(asig.curso))) peso += 3;

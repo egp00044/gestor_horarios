@@ -11,14 +11,12 @@
 .contenedor-principal-asignaturas {
   padding: 1rem;
   width: 100%;
-  min-height: 100%;
-  background-color:#5C1E18;
+  min-height: 100vh;
 
 /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;
   flex-direction: column;     /* Alineación en filas (horizontal) */
   flex-wrap: nowrap;         /* Permite que los elementos se envuelvan en varias filas si no caben */
-  gap: 20px; /* espacio entre cabecera y lista */
 }
 
 .cabecera-asignaturas {
@@ -31,7 +29,6 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 10px;
 }
 
 .titulo-vista-asignaturas {
@@ -58,7 +55,7 @@
 
 .caja-asignatura {
   background-color:#FAF9F980; /* Color #A86834 con 50% de opacidad */
-  padding: 10px 0px 30px 10px; /* Arriba, derecha, abajo, izquierda */
+  padding: 10px 10px 30px 10px; /* Arriba, derecha, abajo, izquierda */
   border-radius: 0.75rem;               /* Bordes redondeados */
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Sombra ligera para dar profundidad */
   transition: transform 0.2s;           /* Suaviza la animación al hacer hover */
@@ -76,9 +73,10 @@
 
 .titulo-asignatura {
   width: 100%;              /* Ocupa todo el ancho del contenedor */
-  margin-bottom: 1rem;
+  margin-bottom:0.75rem;
 
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-size: 1.1rem;
   color: #5C1E18;
   white-space: normal;      /* Permite que el texto haga saltos de línea automáticamente */
   word-wrap: break-word;    /* Rompe las palabras largas si es necesario */
@@ -116,10 +114,13 @@
 
 .texto-etiqueta-asignatura {
   color:#DCD2C6;
-  font-size: 0.75rem;
+  font-size: 1rem;
 }
 
 .contenedor-horario-asignatura {
+  background-color: #d7aea080;
+  border-radius: 5px;
+  margin: 10px;
   padding: 5px;            /* Espacio interno alrededor del contenedor */
   box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
 
@@ -129,7 +130,15 @@
   gap: 5px;                /* Espacio entre los hijos (subcontenedores) */
 }
 
+.texto_itinerario_asignatura{
+  color:#5C1E18;
+  font-size: 1rem;
+}
+
 .contenedor-dependencias-asignatura {
+  background-color: #d7aea080;
+  border-radius: 5px;
+  margin: 10px;
   padding: 5px;            /* Espacio interno alrededor del contenedor */
   box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
 
@@ -137,4 +146,8 @@
   display: flex;            /* Organiza los hijos en fila por defecto */
   flex-direction: row;      /* Asegura la alineación horizontal */
   gap: 5px;                /* Espacio entre los hijos (subcontenedores) */
+}
+.texto-dependencias-asignatura{
+  color:#5C1E18;
+  font-size: 1rem;
 }
