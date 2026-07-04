@@ -236,7 +236,62 @@
 /*--------------------------------------------*/
 
 
+.aux{
+  display: flex;
+  flex-direction: column;
+}
 
+.creacion-celda-horario-titulo-asignatura {
+  flex: 1;
+  width: 100%;      
+  height: auto;         /* alto justo al contenido */
+  border-radius: 6px;
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* Eje horizontal */
+  justify-content: center; /* Eje vertical */
+  padding: 0.15rem;
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-family: 'Iosevka Charon';
+  font-size: 15px;/* tamaño de la fuente */
+  font-weight: bold;
+  color: white;
+}
+
+
+.creacion-celda-horario-caracteristicas-asignatura {
+  flex: 1;
+  width: 100%;      
+  height: auto;         /* alto justo al contenido */
+  border-radius: 6px;
+
+  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start; /* Eje horizontal */
+  justify-content: center; /* Eje vertical */
+  gap: 10px;
+
+}
+
+.creacion-celda-horario-asignatura-informacion {
+  flex: 1;
+  height: auto;         /* alto justo al contenido */
+  border-radius: 6px;
+  background-color: #42D78780;
+  padding: 0.15rem;
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-family: 'Iosevka Charon';
+  text-align: center;
+  font-size: smaller;  /* tamaño de la fuente */
+  font-weight: bold;
+  color: white;
+
+}
 
 
 /*---------------------------------------------- EDICION DE HORARIOS ---------------------------------------- */
@@ -522,6 +577,72 @@
   width: 100%; 
 }
 
+.creacion-horario-caja-asignatura-cursadas {
+  padding: 10px 10px 30px 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  font-family: 'Inria Sans', sans-serif;
+  flex: 0 1 15%; /* No crecer más de 30%, pero sí poder reducirse */
+  background-color: #FAF9F980;
+  color: #5C1E18;
+  display: flex; 
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-weight: bold;
+
+  box-sizing: border-box;
+  height: auto;
+}
+.creacion-horario-caja-asignatura-cursadas.seleccionada {
+  background-color: #78E2AD; /* verde o el color que prefieras */
+  color: white;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.creacion-horario-caja-asignatura-desestimadas {
+  padding: 10px 10px 30px 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  font-family: 'Inria Sans', sans-serif;
+  flex: 0 1 15%; /* No crecer más de 30%, pero sí poder reducirse */
+  background-color: #FAF9F980;
+  color: #5C1E18;
+  display: flex; 
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-weight: bold;
+
+  box-sizing: border-box;
+  height: auto;
+}
+.creacion-horario-caja-asignatura-desestimadas.seleccionada {
+  background-color: #5c1818; /* verde o el color que prefieras */
+  color: white;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
+.creacion-horario-caja-asignatura-desestimadas {
+  padding: 10px 10px 30px 10px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+  font-family: 'Inria Sans', sans-serif;
+  flex: 0 1 15%; /* No crecer más de 30%, pero sí poder reducirse */
+  background-color: #FAF9F980;
+  color: #5C1E18;
+  display: flex; 
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  font-weight: bold;
+
+  box-sizing: border-box;
+  height: auto;
+}
+.creacion-horario-caja-asignatura-desestimadas.seleccionada {
+  background-color: #5c1818; /* verde o el color que prefieras */
+  color: white;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+
 .creacion-horario-caja-asignatura {
   padding: 10px 10px 30px 10px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -539,7 +660,7 @@
   height: auto;
 }
 .creacion-horario-caja-asignatura.seleccionada {
-  background-color: #df7620; /* verde o el color que prefieras */
+  background-color: #d7aea0; /* verde o el color que prefieras */
   color: white;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }

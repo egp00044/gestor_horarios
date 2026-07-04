@@ -114,7 +114,7 @@ function AsignaturasIndex() {
                         {filterItinerarios.filter(it => it.modalidad === 'practicas' ).map((it) => (
                           <div key={it._id} >
                           <div>
-                            <p> {it.dia} - {it.hora_inicio} - {it.hora_fin} </p>
+                            <p>{it.grupo} - {it.dia} - {it.hora_inicio} - {it.hora_fin} </p>
                           </div>
                         </div>
                           ))}

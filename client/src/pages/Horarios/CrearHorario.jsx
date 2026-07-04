@@ -23,7 +23,7 @@ function CrearHorario() {
   curso: [],
   dificultad: [],
   cuatrimestre: [],
-  cantidad: 0
+  tam: 0
 });
 
 const [soluciones, setSoluciones] = useState([]);
@@ -59,30 +59,86 @@ const [soluciones, setSoluciones] = useState([]);
       asignaturasCursadas,
       asignaturasExcluidas, 
       asignaturasDeseadas,
-      asignaturas
+      asignaturas,
+      itinerarios
     }
 
     const preferencias = {
       curso: filtros.curso,
-      turno: filtros.turno,
+      turno: filtros.turno, 
       dificultad: filtros.dificultad,
-      cuatrimestre: filtros.cuatrimestre
+      cuatrimestre: filtros.cuatrimestre,
+      tam: filtros.tam
     }
 
     try {
       const token = user?.token || null;
       console.log("Enviando:", { ...parametros, preferencias });
-
       const respuesta = await crearHorariosPersonalizadosRequest({ ...parametros, preferencias });
-      alert("Horarios creados correctamente.");
-      setSoluciones(respuesta.data);
+
+      if (respuesta.data.prerequisitosOmitidos) {
+        alert("No se encontró un horario respetando prerrequisitos. Se generó uno ignorándolos.");
+      } else {
+        alert("Horarios creados correctamente.");
+      }
+
+      setSoluciones(respuesta.data.horarios);       
       setPasoActual(5); 
 
     } catch (error) {
       console.error(error);
-      alert("Hubo un error al crear el horario_.");
+      const mensaje = error.response?.data?.message || "Hubo un error al crear el horario.";
+      alert(mensaje);
+    }
+    
+  };
+
+  const guardarHorario = async (solucion, index) => {
+    const idsAsignaturas = solucion.map(asig => asig._id);
+
+    if (idsAsignaturas.length === 0) {
+      alert("Selecciona al menos una asignatura.");
+      return;
+    }
+
+    const idsItinerarios = solucion.flatMap(asig => {
+      return itinerarios
+        .filter(itin => {
+          const idAsignaturaItin = String(itin.asignatura?._id || itin.asignatura);
+          const mismaAsignatura = idAsignaturaItin === String(asig._id);
+          if (!mismaAsignatura) return false;
+
+          if (itin.modalidad === 'teoria') {
+            if (asig.grupoTeoriaElegido == null) return false;
+            return itin.grupo === asig.grupoTeoriaElegido;
+          }
+
+          if (itin.modalidad === 'practicas') {
+            if (asig.grupoPracticaElegido == null) return false;
+            return itin.grupo === asig.grupoPracticaElegido;
+          }
+
+          return false;
+        })
+        .map(itin => itin._id);
+    });
+
+    const datosHorario = {
+      asignaturas: idsAsignaturas,
+      itinerarios: idsItinerarios,
+      nombre: nombreHorario.trim() !== '' ? nombreHorario : "Sin nombre"
+    };
+
+    try {
+      await crearHorarioRequest(datosHorario);
+      alert("Horario creado correctamente.");
+      navigate('/horarios');
+    } catch (error) {
+      console.error(error);
+      alert("Error al crear el horario.");
     }
   };
+
 
   const toggleFiltro = (campo, valor) => {
     setFiltros(prev => ({
@@ -93,19 +149,30 @@ const [soluciones, setSoluciones] = useState([]);
     }));
   };
 
+  const handleInputChange = (campo, valor) => {
+    setFiltros(prev => ({
+      ...prev,
+      [campo]: valor === '' ? '' : Number(valor) // Convierte el texto a número
+    }));
+  };
+
   const [pasoActual, setPasoActual] = useState(1);
 
   
   const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
-  const horas = ['08:30-09:30', '09:30-10:30', '10:30-11:30', '12:30-13:30', '13:30-14:30', '14:30-15:30',
+  const horas = ['08:30-09:30', '09:30-10:30', '10:30-11:30', '11:30-12:30', '12:30-13:30', '13:30-14:30', '14:30-15:30',
       '15:30-16:30', '16:30-17:30', '17:30-18:30', '18:30-19:30', '19:30-20:30', '20:30-21:30'];
 
-        useEffect(() => {
-  if (pasoActual === 5) {
-    console.log("SOLUCIONES:", JSON.stringify(soluciones[0], null, 2));
-    console.log("ITINERARIOS:", JSON.stringify(itinerarios[0], null, 2));
-  }
-}, [pasoActual]);
+  useEffect(() => {
+    if (pasoActual === 5) {
+      console.log("=== REVISANDO DATOS EN PASO 5 ===");
+      console.log("Cantidad de opciones devueltas:", soluciones.length);
+      console.log("Estructura de la Opción 1 recibida:", soluciones[0]);
+      
+      // Imprimimos la lista completa de itinerarios de la base de datos para comparar IDs
+      console.log("Todos los itinerarios del Contexto:", itinerarios);
+    }
+  }, [pasoActual, soluciones, itinerarios]);
 
   return (
     <div className="contenedor-principal-crear-horario">
@@ -134,10 +201,13 @@ const [soluciones, setSoluciones] = useState([]);
               <div className='creacion-horario-listado-asignaturas'>
                 {asignaturas.map((asignatura) => {
                   const isChecked = asignaturasCursadas.includes(asignatura._id);
+
+      
+
                   return (
                     <label 
                       key={asignatura._id} 
-                      className={`creacion-horario-caja-asignatura ${isChecked ? 'seleccionada' : ''}`}
+                      className={`creacion-horario-caja-asignatura-cursadas ${isChecked ? 'seleccionada' : ''}`}
                       style={{ cursor: 'pointer' }}
                     >
                     <input
@@ -150,11 +220,12 @@ const [soluciones, setSoluciones] = useState([]);
                           prev.includes(id)
                             ? prev.filter(item => item !== id)
                             : [...prev, id]
-                        );
+                        );  
                       }}
                       style={{ display: 'none' }} // Ocultamos el checkbox
                     />
-                      {asignatura.nombre}
+                        <div className='creacion-celda-horario-titulo-asignatura'>{asignatura.nombre || 'Asignatura'}</div>
+
                     </label>
                   );
                 })}
@@ -185,7 +256,7 @@ const [soluciones, setSoluciones] = useState([]);
                   return (
                     <label 
                       key={asignatura._id} 
-                      className={`creacion-horario-caja-asignatura ${isChecked ? 'seleccionada' : ''}`}
+                      className={`creacion-horario-caja-asignatura-desestimadas ${isChecked ? 'seleccionada' : ''}`}
                       style={{ cursor: 'pointer' }}
                     >
                     <input
@@ -202,7 +273,8 @@ const [soluciones, setSoluciones] = useState([]);
                       }}
                       style={{ display: 'none' }} // Ocultamos el checkbox
                     />
-                      {asignatura.nombre}
+                      <div className='listado-celda-horario-titulo-asignatura'>{asignatura.nombre || 'Asignatura'}</div>
+                     
                     </label>
                   );
                 })}
@@ -247,10 +319,17 @@ const [soluciones, setSoluciones] = useState([]);
                             ? prev.filter(item => item !== id)
                             : [...prev, id]
                         );
+
+                      const itinerarioEncontrado = itinerarios.find(itin =>
+                        String(itin.asignatura) === String(asignatura._id)
+                      );
+                                            
                       }}
                       style={{ display: 'none' }} // Ocultamos el checkbox
+                      
                     />
-                      {asignatura.nombre}
+                      <div className='listado-celda-horario-titulo-asignatura'>{asignatura.nombre || 'Asignatura'}</div>
+                    
                     </label>
                   );
                 })}
@@ -278,7 +357,7 @@ const [soluciones, setSoluciones] = useState([]);
                 <div className="grupo-filtro">
                   <p>Curso</p>
                   <div className="lista-botones-filtro">
-                    {[{valor: 'todos', label: 'Todos'}, {valor: '1', label: '1º'}, {valor: '2', label: '2º'}, {valor: '3', label: '3º'}, {valor: '4', label: '4º'}].map(({valor, label}) => (
+                    {[{valor: 'todos', label: 'Cualquiera'}, {valor: '1', label: '1º'}, {valor: '2', label: '2º'}, {valor: '3', label: '3º'}, {valor: '4', label: '4º'}].map(({valor, label}) => (
                       <button
                         key={valor}
                         className={`boton-filtro ${filtros.curso.includes(valor) ? 'activo' : ''}`}
@@ -322,6 +401,42 @@ const [soluciones, setSoluciones] = useState([]);
                   </div>
                 </div>
 
+                {/* Filtro cantidad de asignaturas */}
+                <div className="grupo-filtro">
+                  <p>Cantidad de asignaturas</p>
+                  <div className="contenedor-input-filtro">
+                    <input
+                      type="number"
+                      min="1"
+                      max="12"
+                      className="input-filtro-num"
+                      placeholder="Ej. 5"
+                      value={filtros.tam || ''} 
+                      onChange={(e) => handleInputChange('tam', e.target.value)}
+                    />
+                  </div>
+                </div>
+
+                {/* Filtro Turno */}
+                <div className="grupo-filtro">
+                  <p>Turno preferido</p>
+                  <div className="lista-botones-filtro">
+                    {[
+                      { valor: 'todos', label: 'Cualquiera' }, 
+                      { valor: 'mañana', label: 'Mañana' }, 
+                      { valor: 'tarde', label: 'Tarde' }
+                    ].map(({ valor, label }) => (
+                      <button
+                        key={valor}
+                        className={`boton-filtro ${filtros.turno.includes(valor) ? 'activo' : ''}`}
+                        onClick={() => toggleFiltro('turno', valor)}
+                      >
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
               </div>
 
               <div className='contenedor-botones-creacion-horario'> 
@@ -344,82 +459,97 @@ const [soluciones, setSoluciones] = useState([]);
 
             <div className='cuerpo-contenedor-creacion-horario-generado'> 
 
-              <div className="listado-horarios-generados">
-                {soluciones.map((solucion, index) => (
-                  <div key={index} className="opcion-horario-generado">
+             <div className="listado-horarios-generados">
 
+              {Array.isArray(soluciones) && soluciones.map((solucion, index) => {
+
+                // Construimos, para esta solución, una lista plana de "eventos" a pintar:
+                // cada sesión de teoría o práctica de cada asignatura, ya resuelta por el backend.
+                const eventos = solucion.flatMap(asig => {
+                  const eventosTeoria = (asig.sesionesTeoria || []).map(sesion => ({
+                    ...sesion,
+                    modalidad: 'teoria',
+                    grupo: asig.grupoTeoriaElegido,
+                    nombre: asig.nombre,
+                    cuatrimestre: asig.cuatrimestre,
+                    curso: asig.curso,
+                  }));
+                  const eventosPractica = (asig.sesionesPractica || []).map(sesion => ({
+                    ...sesion,
+                    modalidad: 'practicas',
+                    grupo: asig.grupoPracticaElegido,
+                    nombre: asig.nombre,
+                    cuatrimestre: asig.cuatrimestre,
+                    curso: asig.curso,
+                  }));
+                  return [...eventosTeoria, ...eventosPractica];
+                });
+
+                return (
+                  <div key={index} className="opcion-horario-generado">
                     <h2>Opción {index + 1}</h2>
 
-                      <div className="matriz-horario">
-                        {[...Array(horas.length + 1)].map((_, rowIndex) => (
-                          <div key={rowIndex} className="fila-horario">
-                            {[...Array(diasSemana.length + 1)].map((_, colIndex) => {
-                                if (rowIndex === 0) {
-                                  // Primera fila: mostrar días (menos columna 0)
-                                  return (
-                                    <div key={colIndex} className="celda-horario-dias">
-                                      {colIndex === 0 ? '' : diasSemana[colIndex - 1]}
+                    <div className="matriz-horario">
+                      {[...Array(horas.length + 1)].map((_, rowIndex) => (
+                        <div key={rowIndex} className="fila-horario">
+                          {[...Array(diasSemana.length + 1)].map((_, colIndex) => {
+
+                            if (rowIndex === 0) {
+                              return (
+                                <div key={colIndex} className="celda-horario-dias">
+                                  {colIndex === 0 ? '' : diasSemana[colIndex - 1]}
+                                </div>
+                              );
+                            }
+
+                            if (colIndex === 0) {
+                              return (
+                                <div key={colIndex} className="celda-horario-horas">
+                                  {horas[rowIndex - 1]}
+                                </div>
+                              );
+                            }
+
+                            const diaActual = diasSemana[colIndex - 1];
+                            const horaInicioActual = horas[rowIndex - 1].split('-')[0];
+
+                            const eventosEnCelda = eventos.filter(ev =>
+                              ev.dia === diaActual && ev.hora_inicio === horaInicioActual
+                            );
+
+                            return (
+                              <div key={colIndex} className="celda-horario">
+                                {eventosEnCelda.map((ev, idx) => (
+                                  <div key={idx} className="celda-horario-titulo-asignatura">
+                                    {ev.nombre}
+                                    <div className='celda-horario-caracteristicas-asignatura'>
+                                      <div className='celda-horario-asignatura-informacion'>{ev.modalidad}</div>
+                                      {ev.grupo && (
+                                        <div className='celda-horario-asignatura-informacion'>Grupo {ev.grupo}</div>
+                                      )}
+                                      <div className='celda-horario-asignatura-informacion'>{ev.hora_inicio} - {ev.hora_fin}</div>
+                                      <div className='celda-horario-asignatura-informacion'>{ev.cuatrimestre} cuatri</div>
+                                      <div className='celda-horario-asignatura-informacion'>{ev.curso} curso</div>
                                     </div>
-                                  );
-                                }
-
-                                if (colIndex === 0) {
-                                  // Primera columna: mostrar horas (menos fila 0)
-                                  return (
-                                    <div key={colIndex} className="celda-horario-horas">
-                                      {horas[rowIndex - 1]}
-                                    </div>
-                                  );
-                                }
-
-
-                                // Celdas con itinerarios: busco el itinerario que coincida con el día y hora
-                                const diaActual = diasSemana[colIndex - 1];
-                                const horaInicioActual = horas[rowIndex - 1].split('-')[0]; 
-
-                                const idsAsignaturas = solucion.map(asig => String(asig._id).trim());
-                                const itinerariosEnCelda = itinerarios.filter(itin => {
-                                  const idAsignatura = String(itin.asignatura?._id || itin.asignatura).trim();
-                                  const diaCoincide = itin.dia?.trim() === diaActual.trim();
-                                  const horaCoincide = itin.hora_inicio?.trim() === horaInicioActual.trim(); 
-                                  return idsAsignaturas.includes(idAsignatura) && diaCoincide && horaCoincide;
-                                });
-
-                                return (
-                                  <div key={colIndex} className="celda-horario">
-                                    {itinerariosEnCelda.map((itin, idx) => (
-                                      <div key={idx} className="celda-horario-titulo-asignatura">
-                                        {solucion.find(a => String(a._id).trim() === String(itin.asignatura?._id || itin.asignatura).trim())?.nombre}
-
-                                        <div className='celda-horario-caracteristicas-asignatura'>
-                                          <div className='celda-horario-asignatura-informacion'>{solucion.find(a => String(a._id).trim() === String(itin.asignatura?._id || itin.asignatura).trim())?.modalidad}</div>
-                                          <div className='celda-horario-asignatura-informacion'>{solucion.find(a => String(a._id).trim() === String(itin.asignatura?._id || itin.asignatura).trim())?.modalidad}</div>
-                                          <div className='celda-horario-asignatura-informacion'>{solucion.find(a => String(a._id).trim() === String(itin.asignatura?._id || itin.asignatura).trim())?.modalidad}</div>
-                                        </div>
-
-                                      </div>
-                                      
-                                    ))}
                                   </div>
-                                );
+                                ))}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
 
-                              })}
-                          </div>
-                        ))}
-                      </div>
-                  
-
+                    <button type="button" className='boton-horario' onClick={() => guardarHorario(solucion, index)}>
+                      Guardar este horario
+                    </button>
                   </div>
-                ))}
-                
-              </div>
-
+                );
+              })}
+            </div>
 
               <div className='contenedor-botones-creacion-horario'> 
                   <button className='boton-individual-general' onClick={() => setPasoActual(4)}>Anterior</button>      
-                  <button className='boton-individual-general' onClick={() => guardarHorario(solucion)}>
-                    Guardar este horario
-                  </button>   
               </div>
 
             </div>

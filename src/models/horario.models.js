@@ -14,6 +14,12 @@ const horarioSchema = new mongoose.Schema({
           required: true,
         }
     ],
+    itinerarios: [
+        {
+          type: mongoose.Schema.Types.ObjectId,
+          ref: 'Itinerario',
+        }
+    ],
     user: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'User',
