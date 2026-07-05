@@ -2,6 +2,7 @@
 import Horario from '../models/horario.models.js';
 import User from '../models/user.models.js';
 import Asignatura from '../models/asignatura.models.js';
+import Itinerario from '../models/itinerario.models.js';
 import bcrypt from 'bcryptjs';
 import {createAccessToken} from '../libs/jwt.js';
 
@@ -208,9 +209,15 @@ export const createHorario = async (req, res) => {
 export const createHorariosPersonalizados = async (req, res) => {
   try {
 
-    const { asignaturasCursadas, asignaturasExcluidas, asignaturasDeseadas, asignaturas, preferencias, itinerarios } = req.body;
+    const { asignaturasCursadas, asignaturasExcluidas, asignaturasDeseadas, preferencias } = req.body;
+    console.log("PREFERENCIAS:", JSON.stringify(preferencias));
 
-    console.log("BODY RECIBIDO:", preferencias);
+
+    const asignaturas = await Asignatura.find().lean();
+    const itinerarios = await Itinerario.find().lean();
+
+    console.log("EJEMPLO ASIGNATURA:", JSON.stringify(asignaturas[0]));
+console.log("TIPO DE curso:", typeof asignaturas[0]?.curso, "VALOR:", asignaturas[0]?.curso);
 
     if (!Array.isArray(asignaturas)) {
       return res.status(400).json({ message: "El campo asignaturas debe ser una lista válida." });
@@ -228,17 +235,11 @@ export const createHorariosPersonalizados = async (req, res) => {
     }
 
     const asignaturasDisponibles = totalAsignaturas - asignaturasCursadas.length - asignaturasExcluidas.length;
-    console.log("TOTAL  ASIGNATURAS", asignaturasDisponibles);
-    console.log("TOTAL  ASIGNATURAS", totalAsignaturas);
-    console.log("TOTAL  CURSADAS", asignaturasCursadas.length);
-    console.log("TOTAL  EXCLUIDAS", asignaturasExcluidas.length);
     if (asignaturasDisponibles <= 0) {
       return res.status(400).json({ message: "No quedan asignaturas disponibles para crear un horario (revisa cursadas/excluidas)." });
     }
     const tam_horario = Math.min(preferencias.tam, asignaturasDisponibles);
     const turnosPreferidos = (preferencias.turno || []).includes('todos') ? [] : (preferencias.turno || []);
-
-    console.log("TAMAÑO DEL HORARIO", tam_horario);
 
     let userId;
     if (req.user) {
@@ -251,177 +252,118 @@ export const createHorariosPersonalizados = async (req, res) => {
       userId = invitado._id;
     }
 
-    const MAX_ITERACIONES_GENERADOR = 300;
     const LIMITE_SOLUCIONES = 5;
+    const MAX_ITERACIONES_GRUPOS = 300;
+    const MAX_COMBINACIONES_ASIGNATURAS_PROBADAS = 50; // tope para no colgar el server en espacios enormes
 
-    // FASE 1: obtiene una única combinación válida de asignaturas (la primera que encuentra el backtracking)
-    const obtenerCombinacionUnica = (grafo, intentoGenerador) => {
-        const generador = generadorHorarios(grafo, tam_horario, intentoGenerador, asignaturasCursadas);
-        const siguiente = generador.next();
-        if (siguiente.done) return null;
-        return siguiente.value.combinacion;
-    };
-
-    // FASE 1 (alternativa): obtiene varias combinaciones válidas y distintas de asignaturas
-    const obtenerCombinacionesMultiples = (grafo, intentoGenerador, maxCombinaciones = 20) => {
-        const generador = generadorHorarios(grafo, tam_horario, intentoGenerador, asignaturasCursadas);
-        const combinaciones = [];
+    // Fase 2 "pura": dada una combinación fija de asignaturas, hasta LIMITE_SOLUCIONES combinaciones de grupos
+    const intentarGrupos = (grafo, combinacionFija, turnosPreferidosLocal, estricto) => {
+        const generador = generadorGrupos(grafo, combinacionFija, turnosPreferidosLocal, estricto);
+        const soluciones = [];
         const vistos = new Set();
         let iteraciones = 0;
-        const LIMITE_INTENTOS = maxCombinaciones * 10; // margen para descartar duplicados
 
-        while (combinaciones.length < maxCombinaciones && iteraciones < LIMITE_INTENTOS) {
+        while (soluciones.length < LIMITE_SOLUCIONES && iteraciones < MAX_ITERACIONES_GRUPOS) {
             const siguiente = generador.next();
             iteraciones++;
             if (siguiente.done) break;
 
-            const clave = [...siguiente.value.combinacion].sort().join('|');
+            const gruposElegidos = siguiente.value;
+            const clave = combinacionFija.map(id => `${id}:${gruposElegidos[id]?.teoria}:${gruposElegidos[id]?.practica}`).join('|');
+
             if (!vistos.has(clave)) {
                 vistos.add(clave);
-                combinaciones.push(siguiente.value.combinacion);
+                soluciones.push({ combinacion: combinacionFija, gruposElegidos });
             }
         }
-        return combinaciones;
+        return soluciones;
     };
 
-    // FASE 2: dada una combinación fija, genera hasta MAX_ITERACIONES_GENERADOR combinaciones ÚNICAS de grupos
-    const generarCombinacionesDeGrupos = (grafo, combinacionFija, turnosPreferidos) => {
-        const intentar = (estricto) => {
-            const generador = generadorGrupos(grafo, combinacionFija, turnosPreferidos, estricto);
-            const soluciones = [];
-            const vistos = new Set();
-            let iteraciones = 0;
+    // Fase 1 + Fase 2 fusionadas: recorre combinaciones de asignaturas (por peso) probando cada una en Fase 2.
+    // 1ª pasada: turno estricto, agotando TODAS las combinaciones de asignaturas antes de rendirse.
+    // 2ª pasada (solo si la 1ª no dio nada y hay turno preferido): repite las mismas combinaciones sin exigir turno.
+    const buscarHorarioParaGrafo = (grafo, intentoGenerador) => {
+        console.log("Entrando a buscarHorarioParaGrafo, nodos en grafo:", Object.keys(grafo).length);
+        const candidatosProbados = [];
 
-            while (soluciones.length < LIMITE_SOLUCIONES && iteraciones < MAX_ITERACIONES_GENERADOR) {
-                const siguiente = generador.next();
-                iteraciones++;
-                if (siguiente.done) break;
+        const vistos = new Set();
 
-                const gruposElegidos = siguiente.value;
-                const clave = combinacionFija.map(id => `${id}:${gruposElegidos[id]?.teoria}:${gruposElegidos[id]?.practica}`).join('|');
+        const generador = generadorHorarios(grafo, tam_horario, intentoGenerador, asignaturasCursadas);
+        let iteraciones = 0;
 
-                if (!vistos.has(clave)) {
-                    vistos.add(clave);
-                    soluciones.push({ combinacion: combinacionFija, gruposElegidos });
+        // Pasada 1: turno estricto
+        while (iteraciones < MAX_COMBINACIONES_ASIGNATURAS_PROBADAS) {
+            const siguiente = generador.next();
+            if (siguiente.done) break;
+            iteraciones++;
+
+            const combinacion = siguiente.value.combinacion;
+            const clave = [...combinacion].sort().join('|');
+            if (vistos.has(clave)) continue;
+            vistos.add(clave);
+            candidatosProbados.push(combinacion);
+
+            const soluciones = intentarGrupos(grafo, combinacion, turnosPreferidos, true);
+            if (soluciones.length > 0) {
+                return { combinacion, soluciones, turnoOmitido: false };
+            }
+        }
+
+        // Pasada 2: ninguna combinación de asignaturas admitió turno estricto -> reintentamos
+        // las mismas combinaciones ya probadas, esta vez sin exigir turno.
+        if (turnosPreferidos.length > 0) {
+            for (const combinacion of candidatosProbados) {
+                const soluciones = intentarGrupos(grafo, combinacion, turnosPreferidos, false);
+                if (soluciones.length > 0) {
+                    return { combinacion, soluciones, turnoOmitido: true };
                 }
             }
-            return soluciones;
-        };
-
-        let soluciones = intentar(true);
-        console.log("SOLUCIONES ESTRICTAS (turno):", soluciones.length);
-
-        let turnoOmitido = false;
-
-        if (soluciones.length === 0 && turnosPreferidos.length > 0) {
-            soluciones = intentar(false);
-            turnoOmitido = true;
-            console.log("Fallback activado, turno omitido");
         }
 
-        return { soluciones, turnoOmitido };
+        return null; // ninguna combinación de asignaturas de este grafo tiene grupos viables
     };
 
-    let combinacionFija = null;
-    let soluciones = [];
+    let resultado = null;
     let prerequisitosOmitidos = false;
     let cursoOmitido = false;
-    let turnoOmitido = false;
     let asignaturasDeseadasAplicadas = [...asignaturasDeseadas];
     let grafo = null;
 
     const opcionesCursoRestringido = preferencias.curso.length > 0 ? [true, false] : [true];
 
-    // FASE exterior: primero con prerrequisitos exigidos (0), y solo si se agota del todo, sin exigirlos (1)
     fasePrerrequisitos:
     for (const intentoGenerador of [0, 1]) {
         for (const cursoRestringido of opcionesCursoRestringido) {
-            asignaturasDeseadasAplicadas = [...asignaturasDeseadas]; // reinicia el peso de deseadas al empezar cada fase
+            asignaturasDeseadasAplicadas = [...asignaturasDeseadas];
 
-            const asignaturasOrdenadasPorCurso = [...asignaturas].sort((a, b) => a.curso - b.curso);
-            // FASE interior: relaja las deseadas de menor a mayor prioridad
             while (true) {
-                grafo = construirGrafos(asignaturasOrdenadasPorCurso, asignaturasCursadas, asignaturasExcluidas, asignaturasDeseadasAplicadas, preferencias, itinerarios, cursoRestringido);
-                console.log("TAMAÑO GRAFO:", Object.keys(grafo).length, "TAM_HORARIO:", tam_horario);
+                grafo = construirGrafos(asignaturas, asignaturasCursadas, asignaturasExcluidas, asignaturasDeseadasAplicadas, preferencias, itinerarios, cursoRestringido);
+                console.log("TAMAÑO GRAFO:", Object.keys(grafo).length, "TAM_HORARIO:", tam_horario, "intento:", intentoGenerador, "cursoRestringido:", cursoRestringido);
 
-                combinacionFija = obtenerCombinacionUnica(grafo, intentoGenerador);
-                console.log("COMBINACION FIJA LENGTH:", combinacionFija ? combinacionFija.length : null);
+                resultado = buscarHorarioParaGrafo(grafo, intentoGenerador);
+                console.log("Resultado encontrado:", !!resultado);
 
-                if (combinacionFija) break;
-                if (asignaturasDeseadasAplicadas.length === 0) break; // ya no queda peso que quitar
+                if (resultado) break;
+                if (asignaturasDeseadasAplicadas.length === 0) break;
 
                 asignaturasDeseadasAplicadas = asignaturasDeseadasAplicadas.slice(0, -1);
             }
 
-            if (combinacionFija) {
+            if (resultado) {
                 cursoOmitido = !cursoRestringido;
                 prerequisitosOmitidos = intentoGenerador === 1;
-                break fasePrerrequisitos; // corta las 3 fases de golpe en cuanto hay resultado
+                break fasePrerrequisitos;
             }
         }
     }
 
-    if (!combinacionFija) {
+    if (!resultado) {
       return res.status(404).json({
-        message: "No se ha encontrado ningún horario posible, ni siquiera ignorando los prerrequisitos. Revisa los filtros y las asignaturas seleccionadas e inténtalo de nuevo."
+        message: "No se ha encontrado ningún horario posible: ninguna combinación de asignaturas admite una asignación de grupos sin solapes, ni siquiera relajando curso, asignaturas deseadas y prerrequisitos."
       });
     }
 
-    combinacionFija.forEach(id => {
-        const nodo = grafo[id];
-        const teoriaValidas = nodo.opcionesTeoria.filter(op =>
-            preferencias.turno.length === 0 || op.turno === null || preferencias.turno.includes(op.turno)
-        );
-        console.log(`${nodo.datos.nombre}: ${teoriaValidas.length} opciones de teoría en turno permitido de ${nodo.opcionesTeoria.length} totales`);
-     
-        const practicaValidas = nodo.opcionesPractica.filter(op =>
-            preferencias.turno.length === 0 || op.turno === null || preferencias.turno.includes(op.turno)
-        );
-        console.log(`${nodo.datos.nombre}: ${practicaValidas.length} opciones de prácticas en turno permitido de ${nodo.opcionesPractica.length} totales`);
-    });
-
-    // FASE 1b + FASE 2 combinadas: probamos varias combinaciones de asignaturas
-    // hasta encontrar una que además admita turno estricto en Fase 2.
-    const combinacionesCandidatas = obtenerCombinacionesMultiples(grafo, prerequisitosOmitidos ? 1 : 0, 15);
-
-    let combinacionElegida = null;
-    let solucionesFinal = [];
-
-    for (const candidata of combinacionesCandidatas) {
-        const { soluciones: solucionesCandidata, turnoOmitido: turnoOmitidoCandidata } =
-            generarCombinacionesDeGrupos(grafo, candidata, preferencias.turno || []);
-
-        if (solucionesCandidata.length > 0 && !turnoOmitidoCandidata) {
-            combinacionElegida = candidata;
-            solucionesFinal = solucionesCandidata;
-            turnoOmitido = false;
-            break;
-        }
-
-        if (!combinacionElegida && solucionesCandidata.length > 0) {
-            combinacionElegida = candidata;
-            solucionesFinal = solucionesCandidata;
-            turnoOmitido = turnoOmitidoCandidata;
-        }
-    }
-
-    // Último recurso: si obtenerCombinacionesMultiples no devolvió nada usable,
-    // usamos la combinacionFija original de la Fase 1.
-    if (!combinacionElegida) {
-        combinacionElegida = combinacionFija;
-        const resultado = generarCombinacionesDeGrupos(grafo, combinacionFija, preferencias.turno || []);
-        solucionesFinal = resultado.soluciones;
-        turnoOmitido = resultado.turnoOmitido;
-    }
-
-    combinacionFija = combinacionElegida;
-    soluciones = solucionesFinal;
-
-    if (soluciones.length === 0) {
-      return res.status(404).json({
-        message: "No se ha podido generar ninguna combinación de grupos para las asignaturas seleccionadas."
-      });
-    }
+    const { combinacion: combinacionElegida, soluciones, turnoOmitido } = resultado;
 
     const horariosCompletos = soluciones.map(sol =>
         sol.combinacion.map(id => {
@@ -442,7 +384,6 @@ export const createHorariosPersonalizados = async (req, res) => {
         })
     );
 
-    
     res.json({
         horarios: horariosCompletos,
         grafo,
@@ -453,9 +394,6 @@ export const createHorariosPersonalizados = async (req, res) => {
         asignaturasDeseadasAplicadas,
         asignaturasDeseadasDescartadas: asignaturasDeseadas.filter(id => !asignaturasDeseadasAplicadas.includes(id))
     });
-
-        console.log("HORARIO COMPLETO [0]:", JSON.stringify(horariosCompletos[0], null, 2));
-
 
   } catch (error) {
     console.error("Error al crear las configuraciones de asignaturas", error);
@@ -483,14 +421,13 @@ export const createHorariosPersonalizados = async (req, res) => {
 
 
 
-
 const construirGrafos = (asignaturas, asignaturasCursadas, asignaturasExcluidas, asignaturasDeseadas, preferencias, itinerarios, cursoRestringido) => {
     const grafo = {};
 
     for(const asig of asignaturas){
         if(asignaturasCursadas.includes(asig._id)) continue;
         if(asignaturasExcluidas.includes(asig._id)) continue;        
-        if(preferencias.cuatrimestre.length > 0 && !preferencias.cuatrimestre.includes(asig.cuatrimestre)) continue;
+        if(preferencias.cuatrimestre.length > 0 && !preferencias.cuatrimestre.includes(String(asig.cuatrimestre))) continue;
         if (cursoRestringido && preferencias.curso.length > 0 && !preferencias.curso.includes(String(asig.curso))) continue;
         if (preferencias.turno?.length > 0 && !preferencias.turno.includes('todos')) {
             if (asig.turno && !preferencias.turno.includes(asig.turno)) continue;
@@ -515,13 +452,12 @@ const construirGrafos = (asignaturas, asignaturasCursadas, asignaturasExcluidas,
         }
         const opcionesTeoria = Object.entries(gruposTeoria).map(([grupo, { sesiones, turno }]) => ({ grupo, sesiones, turno }));
 
+
+
         const itinerariosPractica = itinerarios.filter(itin =>
             String(itin.asignatura?._id || itin.asignatura) === String(asig._id) &&
-            itin.modalidad === 'practicas'  
+            itin.modalidad === 'practicas'
         );
-
-
-
         const gruposPractica = {};
         for (const itin of itinerariosPractica) {
             const grupoLimpio = (itin.grupo || 'unico').trim();
@@ -534,10 +470,11 @@ const construirGrafos = (asignaturas, asignaturasCursadas, asignaturasExcluidas,
         }
         const opcionesPractica = Object.entries(gruposPractica).map(([grupo, { sesiones, turno }]) => ({ grupo, sesiones, turno }));
 
+
         grafo[asig._id] = {
             peso, 
             datos: asig,
-            prerequisitos: asig.prerequisitos.map(p => String(p)),        
+            prerequisitos: (asig.prerequisitos || []).map(p => String(p)),
             opcionesTeoria,
             opcionesPractica,
         };

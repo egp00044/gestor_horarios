@@ -110,12 +110,8 @@ function EditarHorario() {
   }
   const asignaturasIds = horarioActual.asignaturas.map(a => a._id || a); // Obtener IDs de asignaturas del horario
 
-  
-  // Filtrar itinerarios que tengan asignatura en las asignaturas del horario
-  const itinerariosDelHorario = itinerarios.filter(itin =>
-    asignaturasIds.includes(itin.asignatura._id || itin.asignatura)
-  );
 
+  const itinerariosDelHorario = horarioActual.itinerarios || [];
 
 
   const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
@@ -207,17 +203,19 @@ function EditarHorario() {
                     return itin.dia === diaActual && itin.hora_inicio === horaInicioActual;
                   });
 
-        
-                  const asignaturaEncontrada = itinerarioEncontrado ? asignaturas.find(asig =>
-                    String(asig._id) === String(itinerarioEncontrado.asignatura._id || itinerarioEncontrado.asignatura)
-                  ):null;
-                            
+     
+                  const asignaturaEncontrada = itinerarioEncontrado ? horarioActual.asignaturas.find(asig =>
+                    String(asig._id) === String(itinerarioEncontrado.asignatura?._id || itinerarioEncontrado.asignatura)
+                  ) : null;
+                                            
 
                   return (
                     <div key={colIndex} className="celda-horario">
                       {itinerarioEncontrado ? (
                         <>
-                          <div className='celda-horario-titulo-asignatura'>{itinerarioEncontrado.nombre_asignatura || 'Asignatura'}</div>
+                          <div className='celda-horario-titulo-asignatura'>
+                            {itinerarioEncontrado.nombre_asignatura || asignaturaEncontrada?.nombre || 'Asignatura'}
+                          </div>
                           <div className='celda-horario-caracteristicas-asignatura'>
                             <div className='celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
                             <div className='celda-horario-asignatura-informacion'>cuatri {asignaturaEncontrada.cuatrimestre}</div>

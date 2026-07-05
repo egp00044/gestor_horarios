@@ -8,9 +8,11 @@ import {createAccessToken} from '../libs/jwt.js';
 export const getAsignaturas = async (req, res) => {
     try {
         //Obtiene todas las asignaturas de la base de datos
-        const asignaturas = await Asignatura.find().populate('itinerarios_detallados');
+        const asignaturas = await Asignatura.find().populate('itinerarios_detallados').sort({ 
+            curso: 1,         // Primero ordena por curso: 1, 2, 3, 4
+            cuatrimestre: 1   // Luego desempata por cuatrimestre: '1' primero, luego '2'
+            });
 
-        console.log("hola", asignaturas);
 
         //Devuelve la respuesta en formato JSON
         res.json(asignaturas);

@@ -58,9 +58,7 @@ const [soluciones, setSoluciones] = useState([]);
     const parametros = {
       asignaturasCursadas,
       asignaturasExcluidas, 
-      asignaturasDeseadas,
-      asignaturas,
-      itinerarios
+      asignaturasDeseadas
     }
 
     const preferencias = {

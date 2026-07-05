@@ -18,7 +18,6 @@ function HorariosIndex() {
   const { user, isAuthenticated, logout, loading} = useAuth();
 
 
-  //const [horarioInvitado, setHorarioInvitado] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
@@ -34,15 +33,7 @@ function HorariosIndex() {
     cargarHorarios();
     cargarAsignaturas();
     cargarItinerarios();
-    //setHorarioInvitado(null); // limpia el invitado si ya está autenticado
 
-
-    //if (!isAuthenticated) {
-    //  const local = localStorage.getItem("horarioInvitado");
-    //  if (local) {
-    //    setHorarioInvitado(JSON.parse(local));
-    //  }
-    //}
   }, [isAuthenticated, loading]); // Dependemos de loading para saber cuándo actuar
 
   // Si está cargando la sesión, mostramos un indicador para evitar saltos de interfaz
@@ -78,6 +69,17 @@ function HorariosIndex() {
         // no el contexto global (que mezclaría otros grupos/prácticas no elegidos)
         const itinerariosDelHorario = horario.itinerarios || [];
 
+
+
+console.log("Itinerarios del horario", horario.nombre, ":", itinerariosDelHorario.map(i => ({
+  dia: JSON.stringify(i.dia),
+  hora_inicio: JSON.stringify(i.hora_inicio),
+  modalidad: i.modalidad
+})));
+
+
+
+
         return (
           <div key={horario._id}>
             <div className="contenedor-caja-horario-botones-listado-horario">
@@ -107,11 +109,10 @@ function HorariosIndex() {
                         const horaInicioActual = horas[rowIndex - 1].split('-')[0];
 
                         const itinerarioEncontrado = itinerariosDelHorario.find(itin =>
-                          itin.dia === diaActual && itin.hora_inicio === horaInicioActual
+                          itin.dia?.trim() === diaActual && itin.hora_inicio?.trim() === horaInicioActual
                         );
 
-                        const asignaturaEncontrada = itinerarioEncontrado
-                          ? horario.asignaturas.find(asig =>
+                        const asignaturaEncontrada = itinerarioEncontrado ? horario.asignaturas.find(asig =>
                               String(asig._id) === String(itinerarioEncontrado.asignatura?._id || itinerarioEncontrado.asignatura)
                             )
                           : null;
