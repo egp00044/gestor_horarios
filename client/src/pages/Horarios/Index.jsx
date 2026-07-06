@@ -44,8 +44,8 @@ function HorariosIndex() {
   const horariosUsuario = horarios || [];
   
   const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
-  const horas = ['08:30-09:30', '09:30-10:30', '10:30-11:30', '11:30-12:30', '12:30-13:30', '13:30-14:30', '14:30-15:30',
-     '15:30-16:30', '16:30-17:30', '17:30-18:30', '18:30-19:30', '19:30-20:30', '20:30-21:30'];
+const horas = ['08:30', '09:30', '10:30', '11:30', '12:30', '13:30', '14:30',
+     '15:30', '16:30', '17:30', '18:30', '19:30', '20:30'];
 
   return (
     <div className="contenedor-principal-listado-horario">
@@ -108,9 +108,38 @@ console.log("Itinerarios del horario", horario.nombre, ":", itinerariosDelHorari
                         const diaActual = diasSemana[colIndex - 1];
                         const horaInicioActual = horas[rowIndex - 1].split('-')[0];
 
+
+
+  // ¿Esta celda ya está ocupada por una clase de 2h de la fila anterior?
+  const ocupadaPorAnterior = itinerariosDelHorario.some(itin => {
+    if (itin.dia?.trim() !== diaActual) return false;
+    const inicioIndex = horas.indexOf(itin.hora_inicio?.trim());
+    const esDobleHora = itin.hora_fin?.trim() === horas[inicioIndex + 2]; // salta 2 slots
+    return esDobleHora && horas[inicioIndex + 1] === horaInicioActual;
+  });
+
+  // Si está ocupada, no renderizamos nada (el rowSpan de la celda anterior la cubre)
+  if (ocupadaPorAnterior) return null;
+
+
+
+
                         const itinerarioEncontrado = itinerariosDelHorario.find(itin =>
                           itin.dia?.trim() === diaActual && itin.hora_inicio?.trim() === horaInicioActual
                         );
+
+
+
+
+// ¿Dura 2 horas?
+  const inicioIndex = horas.indexOf(horaInicioActual);
+  const esDobleHora = itinerarioEncontrado &&
+    itinerarioEncontrado.hora_fin?.trim() === horas[inicioIndex + 2];
+
+  const rowSpan = esDobleHora ? 2 : 1;
+
+
+
 
                         const asignaturaEncontrada = itinerarioEncontrado ? horario.asignaturas.find(asig =>
                               String(asig._id) === String(itinerarioEncontrado.asignatura?._id || itinerarioEncontrado.asignatura)
@@ -118,7 +147,7 @@ console.log("Itinerarios del horario", horario.nombre, ":", itinerariosDelHorari
                           : null;
 
                         return (
-                          <div key={colIndex} className="listado-celda-horario">
+                          <div key={colIndex} className="listado-celda-horario" style={{ gridRow: `span ${rowSpan}` }} >
                             {itinerarioEncontrado ? (
                               <>
                                 <div className='listado-celda-horario-titulo-asignatura'>

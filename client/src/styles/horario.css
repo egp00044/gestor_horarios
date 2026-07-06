@@ -110,35 +110,28 @@
 
 /*------------------------ MATRIZ HORARIO LISTADO --------------------*/
 .listado-matriz-horario {
-  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr); /* 1 col horas + 5 días */
+  grid-auto-rows: minmax(60px, auto);    /* altura mínima uniforme */
   gap: 0.5rem;
   margin: 10px 15px 15px 10px;
 }
 
 .listado-fila-horario {
-  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
-  display: flex;
-  gap: 0.5rem;
+  display: contents; /* las celdas participan directamente en el grid padre */
 }
 
 .listado-celda-horario {
-  flex: 1;
-  /*height: 60px;*/
   padding: 10px;
-
-  width: max-content; 
-  max-width: 100%;
-  height: auto;         /* alto justo al contenido */
+  min-height: 60px;
+  height: auto;
   border-radius: 6px;
   background-color: #5C1E1880;
 
-  /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;
   flex-direction: column;
-  align-items: flex-start; /* Eje horizontal */
-  justify-content: center; /* Eje vertical */
+  align-items: flex-start;
+  justify-content: center;
   gap: 0.5rem;
 }
 
@@ -967,3 +960,53 @@ gap: 0.5rem;
 
 /*--------------------------------------------*/
 
+
+
+.panel-flotante-overlay {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+}
+
+.panel-flotante-grupos {
+  color: black;
+  background: white;
+  border-radius: 8px;
+  padding: 20px;
+  max-width: 500px;
+  width: 90%;
+  max-height: 80vh;
+  overflow-y: auto;
+}
+
+.panel-flotante-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.panel-flotante-listado-grupos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.panel-flotante-boton-grupo {
+  text-align: left;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  padding: 8px;
+  cursor: pointer;
+  background: white;
+}
+
+.panel-flotante-boton-grupo.seleccionado {
+  border-color: #333;
+  background: #f0f0f0;
+}

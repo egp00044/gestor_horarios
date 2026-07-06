@@ -55,6 +55,21 @@ const [soluciones, setSoluciones] = useState([]);
       return;
     }
 
+    if (filtros.cuatrimestre.length !== 1) {
+      alert("Debes seleccionar un único cuatrimestre.");
+      return;
+    }
+
+    if (filtros.tam == 0) {
+      alert("El horario debe tener al menos 1 asignatura.");
+      return;
+    }
+
+    if (filtros.tam > 8) {
+      alert("No se deberían cursas más de 8 asignaturas por cuatrimestre.");
+      return;
+    }
+
     const parametros = {
       asignaturasCursadas,
       asignaturasExcluidas, 
@@ -195,12 +210,39 @@ const [soluciones, setSoluciones] = useState([]);
               <h1> Selecciona las asignaturas ya cursadas</h1>
             </div>
 
+
+               <div className='contenedor-botones-creacion-horario'>
+                {[1, 2, 3, 4].map(curso => {
+                  const idsDelCurso = asignaturas
+                    .filter(asig => Number(asig.curso) === curso)
+                    .map(asig => asig._id);
+
+                  const todasYaMarcadas = idsDelCurso.length > 0 && idsDelCurso.every(id => asignaturasCursadas.includes(id));
+
+                  return (
+                    <button
+                      key={curso}
+                      type="button"
+                      className='boton-individual-general'
+                      onClick={() => {
+                        setAsignaturasCursadas(prev =>
+                          todasYaMarcadas
+                            ? prev.filter(id => !idsDelCurso.includes(id))
+                            : [...new Set([...prev, ...idsDelCurso])]
+                        );
+                      }}
+                    >
+                      {todasYaMarcadas ? `Quitar ${curso}º curso` : `Seleccionar ${curso}º curso`}
+                    </button>
+                  );
+                })}
+              </div>
+
             <div className='cuerpo-contenedor-creacion-horario'> 
+
               <div className='creacion-horario-listado-asignaturas'>
                 {asignaturas.map((asignatura) => {
                   const isChecked = asignaturasCursadas.includes(asignatura._id);
-
-      
 
                   return (
                     <label 
@@ -220,7 +262,7 @@ const [soluciones, setSoluciones] = useState([]);
                             : [...prev, id]
                         );  
                       }}
-                      style={{ display: 'none' }} // Ocultamos el checkbox
+                      style={{ display: 'none' }}
                     />
                         <div className='creacion-celda-horario-titulo-asignatura'>{asignatura.nombre || 'Asignatura'}</div>
 
@@ -242,6 +284,34 @@ const [soluciones, setSoluciones] = useState([]);
 
             <div className='titulo-contenedor-creacion-horario'> 
               <h1> Selecciona las asignaturas que no te interese cursar este curso</h1>
+            </div>
+
+
+            <div className='contenedor-botones-creacion-horario'>
+              {[1, 2, 3, 4].map(curso => {
+                const idsDelCurso = asignaturas
+                  .filter(asig => !asignaturasCursadas.includes(asig._id) && Number(asig.curso) === curso)
+                  .map(asig => asig._id);
+
+                const todasYaMarcadas = idsDelCurso.length > 0 && idsDelCurso.every(id => asignaturasExcluidas.includes(id));
+
+                return (
+                  <button
+                    key={curso}
+                    type="button"
+                    className='boton-individual-general'
+                    onClick={() => {
+                      setAsignaturasExcluidas(prev =>
+                        todasYaMarcadas
+                          ? prev.filter(id => !idsDelCurso.includes(id))
+                          : [...new Set([...prev, ...idsDelCurso])]
+                      );
+                    }}
+                  >
+                    {todasYaMarcadas ? `Quitar ${curso}º curso` : `Seleccionar ${curso}º curso`}
+                  </button>
+                );
+              })}
             </div>
 
             <div className='cuerpo-contenedor-creacion-horario'> 
@@ -291,6 +361,37 @@ const [soluciones, setSoluciones] = useState([]);
         
             <div className='titulo-contenedor-creacion-horario'> 
               <h1> Selecciona las asignaturas que si te interese cursar este curso</h1>
+            </div>
+
+            <div className='contenedor-botones-creacion-horario'>
+              {[1, 2, 3, 4].map(curso => {
+                const idsDelCurso = asignaturas
+                  .filter(asig =>
+                    !asignaturasCursadas.includes(asig._id) &&
+                    !asignaturasExcluidas.includes(asig._id) &&
+                    Number(asig.curso) === curso
+                  )
+                  .map(asig => asig._id);
+
+                const todasYaMarcadas = idsDelCurso.length > 0 && idsDelCurso.every(id => asignaturasDeseadas.includes(id));
+
+                return (
+                  <button
+                    key={curso}
+                    type="button"
+                    className='boton-individual-general'
+                    onClick={() => {
+                      setAsignaturasDeseadas(prev =>
+                        todasYaMarcadas
+                          ? prev.filter(id => !idsDelCurso.includes(id))
+                          : [...new Set([...prev, ...idsDelCurso])]
+                      );
+                    }}
+                  >
+                    {todasYaMarcadas ? `Quitar ${curso}º curso` : `Seleccionar ${curso}º curso`}
+                  </button>
+                );
+              })}
             </div>
 
             <div className='cuerpo-contenedor-creacion-horario'> 
@@ -387,7 +488,7 @@ const [soluciones, setSoluciones] = useState([]);
                 <div className="grupo-filtro">
                   <p>Cuatrimestre</p>
                   <div className="lista-botones-filtro">
-                    {[{valor: 'todos', label: 'Cualquiera'}, {valor: '1', label: '1º'}, {valor: '2', label: '2º'}].map(({valor, label}) => (
+                    {[{valor: '1', label: '1º'}, {valor: '2', label: '2º'}].map(({valor, label}) => (
                       <button
                         key={valor}
                         className={`boton-filtro ${filtros.cuatrimestre.includes(valor) ? 'activo' : ''}`}

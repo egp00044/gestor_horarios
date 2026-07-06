@@ -234,10 +234,26 @@ console.log("TIPO DE curso:", typeof asignaturas[0]?.curso, "VALOR:", asignatura
       return res.status(400).json({ message: "Se han seleccionado demasiadas asignaturas deseadas" });
     }
 
+    if ( preferencias.tam == 0 ) {
+      return res.status(400).json({ message: "Se han de seleccionar al menos 1 asignatura para crear el horario" });
+    }
+
+    if ( preferencias.tam > 8 ) {
+      return res.status(400).json({ message: "No es posible cursas más de 8 asignaturas por cuatrimestre" });
+    }
+
     const asignaturasDisponibles = totalAsignaturas - asignaturasCursadas.length - asignaturasExcluidas.length;
     if (asignaturasDisponibles <= 0) {
       return res.status(400).json({ message: "No quedan asignaturas disponibles para crear un horario (revisa cursadas/excluidas)." });
     }
+
+        console.log("ASINGATURAS TOTALES: ",totalAsignaturas )
+
+    console.log("ASINGATURAS CURSADAS: ",asignaturasCursadas.length )
+
+    console.log("ASINGATURAS EXCLUIDA: ", asignaturasExcluidas.length )
+
+    console.log("ASINGATURAS DISPONIBLES: ",asignaturasDisponibles )
     const tam_horario = Math.min(preferencias.tam, asignaturasDisponibles);
     const turnosPreferidos = (preferencias.turno || []).includes('todos') ? [] : (preferencias.turno || []);
 
@@ -425,8 +441,8 @@ const construirGrafos = (asignaturas, asignaturasCursadas, asignaturasExcluidas,
     const grafo = {};
 
     for(const asig of asignaturas){
-        if(asignaturasCursadas.includes(asig._id)) continue;
-        if(asignaturasExcluidas.includes(asig._id)) continue;        
+        if(asignaturasCursadas.includes(String(asig._id))) continue;
+        if(asignaturasExcluidas.includes(String(asig._id))) continue;      
         if(preferencias.cuatrimestre.length > 0 && !preferencias.cuatrimestre.includes(String(asig.cuatrimestre))) continue;
         if (cursoRestringido && preferencias.curso.length > 0 && !preferencias.curso.includes(String(asig.curso))) continue;
         if (preferencias.turno?.length > 0 && !preferencias.turno.includes('todos')) {
