@@ -14,12 +14,11 @@
   align-items: center;
   justify-content: space-between;
   padding-right: 10%; /* margen del lado derecho */
-  background-color: #A86834; /* puedes cambiarlo si ya no lo necesitas */
 }
 
 /* Caja de contenido del formulario */
 .contenedor-derecha {
-  background-color: #B98A64; /* solo uno, elimina el anterior duplicado */
+  background-color: #D7AEA050; /* solo uno, elimina el anterior duplicado */
   max-width: 28rem;
   width: 50%;
   padding: 2.5rem;
@@ -45,12 +44,11 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #A86834; /* opcional: para ver mejor el resultado */
 }
 
 
 /* Imagen que se ajusta al contenedor */
-.aux {
+.imagen-registro-login {
   max-width: 80%; /* ajusta el tamaño del contenedor interno */
   max-height: 80%;
   display: flex;
@@ -65,22 +63,6 @@
   border-radius: 1rem;
   object-fit: cover;
   display: block; /* para evitar espacios fantasma en imágenes */
-}
-
-.enlaces {
-  position: absolute;
-  top: 0;
-  left: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 10px;
-}
-
-.enlace-individual{
-  font-size: 1rem;
-  color: #DCD2C6;
-  text-decoration: none;
 }
 
 
@@ -120,7 +102,7 @@
 
 /* Inputs */
 .input-estilo {
-  background-color: #DCD2C6 ;
+  background-color: #F8F8F9 ;
   color: #332227; /* Color de texto (oscuro, cálido y legible) */
   padding: 0.6rem;
   font-size: 0.95rem;
@@ -133,7 +115,7 @@
 
 /* Botones */
 .boton-siguiente {
-  background-color: #9D4700;
+  background-color: #5C1818;
   color: #DCD2C6 ;
   padding: 0.6rem 1rem;
   border-radius: 0.5rem;
@@ -146,7 +128,7 @@
 
 /* Enlaces */
 .enlace {
-  color: #9D4700;
+  color: #5C1818;
 }
 
 /* Contenedor con espaciado flexible */

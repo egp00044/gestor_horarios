@@ -9,7 +9,7 @@ function MenuLateral(){
 
     return(
         <>
-        <button onClick={() => setMenuAbierto(true)}> ☰ </button>
+        <button className="boton-abrir-menu" onClick={() => setMenuAbierto(true)}> ☰ </button>
 
         {menuAbierto && (
             <div className="menu-overlay" onClick={() => setMenuAbierto(false)} />

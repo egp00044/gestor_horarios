@@ -25,8 +25,8 @@ function Navbar() {
             ) : (
                 <> 
                 {/* Usamos un Link pero capturamos el click para ejecutar la lógica */}
-                <p className="text-xl font-semibold mb-4">
-                    {user.username}!
+                <p className="navbar-nombre-usuario">
+                    Hola de nuevo {user.username}!
                 </p>
                 </>
             )}

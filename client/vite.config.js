@@ -11,8 +11,8 @@ export default defineConfig({
       clientPort: 443
     },
     proxy: {
-      '/api': 'http://localhost:3000'
+      '/api': 'http://localhost:4000'
     },
-    allowedHosts: ['3ed9-150-214-100-106.ngrok-free.app']
+    allowedHosts: true
   }
 })

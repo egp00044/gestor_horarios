@@ -108,6 +108,38 @@
 
 }
 
+.contenedor-botones-creacion-horario {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between; 
+  width: 100%;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.contenedor-botones-filtros-curso-creacion-horario {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.75rem;      
+  flex-wrap: wrap;
+}
+
+.contenedor-botones-navegacion-creacion-horario {
+  gap: 0.75rem;      
+  display: flex;
+  margin-left: 0; 
+}
+
+.contenedor-botones-navegacion-creacion-horario-parametros {
+  display: flex;
+  flex-direction: row;       /* row en vez de "flex-start" (que no existe) */
+  justify-content: flex-end; /* esto empuja los hijos hacia la derecha */
+  gap: 0.75rem;
+  width: 100%; 
+}
+
 /*------------------------ MATRIZ HORARIO LISTADO --------------------*/
 .listado-matriz-horario {
   display: grid;
@@ -422,7 +454,6 @@
   background: none;
   border: none;
   cursor: pointer;
-  background-color: pink;
   height: 100%;
 }
 .modal-desplegable button:hover {
@@ -545,115 +576,80 @@
 .cuerpo-contenedor-creacion-horario {
   display: flex;
   flex-direction: row;
-  border-radius: 10px;
-  background-color: #fff7f180;
-  margin: 10px;
+  border-radius: 20px;
+  margin: 10px auto;   
+  padding: 1.5rem;      
+
+  width: 100%;
+  max-width: 95%;     
+  box-sizing: border-box;
 }
+
 
 .cuerpo-contenedor-creacion-horario-generado {
   display: flex;
   flex-direction: row;
   border-radius: 10px;
   margin: 10px;
+  gap: 10px;
 }
+
+.contenedor-botones-creacion-horario-parametros {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cuerpo-contenedor-creacion-horario-parametros{
+ background-color: #F8F8F950;
+  border-radius: 1rem;
+  padding: 2rem;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 10px;
+}
+
 
 /*---- ESTILOS DE LA CUADRÍCULA DEL HORARIO ----*/
 .creacion-horario-listado-asignaturas{
   display: flex;
   flex-wrap: wrap;
+  flex-direction: column;
   justify-content: center;     
   color: rgba(168, 104, 52, 0.5);
-  padding-top: 1.5rem;
-  padding-bottom: 1.5rem;
   border-radius: 12px;
-  gap: 1rem;
   width: 100%; 
 }
 
-.creacion-horario-caja-asignatura-cursadas {
-  padding: 10px 10px 30px 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  font-family: 'Inria Sans', sans-serif;
-  flex: 0 1 15%; /* No crecer más de 30%, pero sí poder reducirse */
-  background-color: #FAF9F980;
-  color: #5C1E18;
-  display: flex; 
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  font-weight: bold;
-
-  box-sizing: border-box;
-  height: auto;
-}
-.creacion-horario-caja-asignatura-cursadas.seleccionada {
-  background-color: #78E2AD; /* verde o el color que prefieras */
-  color: white;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.creacion-horario-caja-asignatura-desestimadas {
-  padding: 10px 10px 30px 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  font-family: 'Inria Sans', sans-serif;
-  flex: 0 1 15%; /* No crecer más de 30%, pero sí poder reducirse */
-  background-color: #FAF9F980;
-  color: #5C1E18;
-  display: flex; 
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  font-weight: bold;
-
-  box-sizing: border-box;
-  height: auto;
-}
-.creacion-horario-caja-asignatura-desestimadas.seleccionada {
-  background-color: #5c1818; /* verde o el color que prefieras */
-  color: white;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
-
-.creacion-horario-caja-asignatura-desestimadas {
-  padding: 10px 10px 30px 10px;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  font-family: 'Inria Sans', sans-serif;
-  flex: 0 1 15%; /* No crecer más de 30%, pero sí poder reducirse */
-  background-color: #FAF9F980;
-  color: #5C1E18;
-  display: flex; 
-  align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  font-weight: bold;
-
-  box-sizing: border-box;
-  height: auto;
-}
-.creacion-horario-caja-asignatura-desestimadas.seleccionada {
-  background-color: #5c1818; /* verde o el color que prefieras */
-  color: white;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-}
 
 .creacion-horario-caja-asignatura {
+ background-color: #FAF9F950;
   padding: 10px 10px 30px 10px;
+  border-radius: 0.75rem;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
-  font-family: 'Inria Sans', sans-serif;
-  flex: 0 1 15%; /* No crecer más de 30%, pero sí poder reducirse */
-  background-color: #FAF9F980;
-  color: #5C1E18;
+  transition: transform 0.2s, background-color 0.2s, border 0.2s;
   display: flex; 
+
+  min-width: 0; 
+  flex-shrink: 0;
+  box-sizing: border-box;
+  overflow: hidden;  
+
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  border-radius: 6px;
-  font-weight: bold;
+  justify-content: flex-start;
+  text-align: center;
 
   box-sizing: border-box;
   height: auto;
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  color: #5C1E18;
+  font-family: 'Inria Sans', sans-serif;
 }
 .creacion-horario-caja-asignatura.seleccionada {
-  background-color: #d7aea0; /* verde o el color que prefieras */
+  background-color: #78E2AD; /* verde o el color que prefieras */
   color: white;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
@@ -667,7 +663,6 @@
   border-radius: 12px;
   gap: 5rem;
   width: 100%; 
-
 /* --- CARACTERÍSTICAS DEL TEXTO --- */
   color: #5C1E18;
 }
@@ -676,6 +671,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
+  font-weight: bold;
 }
 
 .lista-botones-filtro {
@@ -761,6 +757,17 @@
   
   color: #FAF9F9;
   font-weight: bold;
+}
+
+.listado-asignaturas-creacion-horario {
+  padding-top: 2px;
+  width: 100%;
+
+/* --- DISTRIBUCIÓN DE LOS HIJOS --- */
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  justify-content: center;
 }
 
 
@@ -1009,4 +1016,36 @@ gap: 0.5rem;
 .panel-flotante-boton-grupo.seleccionado {
   border-color: #333;
   background: #f0f0f0;
+}
+
+
+/*---------------------SEPARADOR POR CURSO-----------------------*/
+
+.bloque-curso-creacion-horario {
+  width: 100%;
+  padding: 2rem;
+  border-radius: 50px;
+}
+
+.separador-curso {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0 1rem;
+}
+
+.texto-separador-curso {
+  font-family: 'Inria Sans', sans-serif;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #F8F8F9;
+  white-space: nowrap;
+}
+
+.linea-separador-curso {
+  flex: 1;
+  height: 2px;
+  background-color: #F8F8F9;
+  opacity: 0.3;
 }

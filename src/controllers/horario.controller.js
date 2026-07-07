@@ -230,7 +230,7 @@ console.log("TIPO DE curso:", typeof asignaturas[0]?.curso, "VALOR:", asignatura
     if (!Array.isArray(asignaturasExcluidas) || asignaturasExcluidas.length === totalAsignaturas) {
       return res.status(400).json({ message: "No puede crearse un horario sin asignaturas" });
     }
-    if (!Array.isArray(asignaturasDeseadas) || asignaturasDeseadas.length >= 15) {
+    if (!Array.isArray(asignaturasDeseadas) || asignaturasDeseadas.length > 8) {
       return res.status(400).json({ message: "Se han seleccionado demasiadas asignaturas deseadas" });
     }
 
@@ -247,7 +247,7 @@ console.log("TIPO DE curso:", typeof asignaturas[0]?.curso, "VALOR:", asignatura
       return res.status(400).json({ message: "No quedan asignaturas disponibles para crear un horario (revisa cursadas/excluidas)." });
     }
 
-        console.log("ASINGATURAS TOTALES: ",totalAsignaturas )
+    console.log("ASINGATURAS TOTALES: ",totalAsignaturas )
 
     console.log("ASINGATURAS CURSADAS: ",asignaturasCursadas.length )
 
@@ -272,7 +272,7 @@ console.log("TIPO DE curso:", typeof asignaturas[0]?.curso, "VALOR:", asignatura
     const MAX_ITERACIONES_GRUPOS = 300;
     const MAX_COMBINACIONES_ASIGNATURAS_PROBADAS = 50; // tope para no colgar el server en espacios enormes
 
-    // Fase 2 "pura": dada una combinación fija de asignaturas, hasta LIMITE_SOLUCIONES combinaciones de grupos
+    // Fase  "pura": dada una combinación fija de asignaturas, hasta LIMITE_SOLUCIONES combinaciones de grupos
     const intentarGrupos = (grafo, combinacionFija, turnosPreferidosLocal, estricto) => {
         const generador = generadorGrupos(grafo, combinacionFija, turnosPreferidosLocal, estricto);
         const soluciones = [];
@@ -380,6 +380,21 @@ console.log("TIPO DE curso:", typeof asignaturas[0]?.curso, "VALOR:", asignatura
     }
 
     const { combinacion: combinacionElegida, soluciones, turnoOmitido } = resultado;
+
+    const warnings = [];
+    if (prerequisitosOmitidos) {
+      warnings.push("Aviso: Se han pasado por alto los prerrequisitos de algunas asignaturas para poder generar un horario viable.");
+    }
+    console.log("aquiiii", cursoOmitido);
+    if (cursoOmitido) {
+      warnings.push("Aviso: Se ha omitido la restricción de curso preferido para poder completar el horario.");
+    }
+    if (turnoOmitido) {
+      warnings.push("Aviso: No se pudo cumplir el turno preferido de forma estricta; se incluyen asignaturas de otros turnos.");
+    }
+    if (asignaturasDeseadas.length !== asignaturasDeseadasAplicadas.length) {
+      warnings.push(`Aviso: Se han tenido que descartar ${asignaturasDeseadas.length - asignaturasDeseadasAplicadas.length} asignatura(s) deseada(s) por incompatibilidad horaria.`);
+    }
 
     const horariosCompletos = soluciones.map(sol =>
         sol.combinacion.map(id => {

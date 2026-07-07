@@ -10,6 +10,7 @@
 /* Contenedor principal centrado */
 .contenedor-principal-asignaturas {
   padding: 1rem;
+  max-width: 95%;
   width: 100%;
   min-height: 100vh;
 
@@ -54,7 +55,7 @@
 }
 
 .caja-asignatura {
-  background-color:#FAF9F980; /* Color #A86834 con 50% de opacidad */
+  background-color:#F8F8F950; /* Color #A86834 con 50% de opacidad */
   padding: 10px 10px 30px 10px; /* Arriba, derecha, abajo, izquierda */
   border-radius: 0.75rem;               /* Bordes redondeados */
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Sombra ligera para dar profundidad */
@@ -89,6 +90,7 @@
 
 /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;            /* Organiza los hijos en fila por defecto */
+  flex-wrap: wrap;       /* si no caben en una fila, pasan a la siguiente */
   flex-direction: row;      /* Asegura la alineación horizontal */
   gap: 5px;                /* Espacio entre los hijos (subcontenedores) */
 }
@@ -101,6 +103,7 @@
   border-radius: 0.5rem;    /* Bordes redondeados */
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Sombra para dar profundidad */
   box-sizing: border-box;   /* Incluye padding en el ancho/alto total */
+  max-width: 100%;
 
 /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;                /* Convierte el contenedor en flexbox */
@@ -115,11 +118,12 @@
 .texto-etiqueta-asignatura {
   color:#DCD2C6;
   font-size: 1rem;
+  white-space: normal;
+  word-break: break-word;
 }
 
 .contenedor-horario-asignatura {
-  background-color: #d7aea080;
-  border-radius: 5px;
+  border-radius: 20px;
   margin: 10px;
   padding: 5px;            /* Espacio interno alrededor del contenedor */
   box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
@@ -137,7 +141,7 @@
 
 .contenedor-dependencias-asignatura {
   background-color: #d7aea080;
-  border-radius: 5px;
+  border-radius: 20px;
   margin: 10px;
   padding: 5px;            /* Espacio interno alrededor del contenedor */
   box-sizing: border-box;   /* Incluye padding y borde en el tamaño total */
@@ -150,4 +154,37 @@
 .texto-dependencias-asignatura{
   color:#5C1E18;
   font-size: 1rem;
+}
+
+/*---------------------SEPARADOR POR CURSO-----------------------*/
+
+.bloque-curso {
+  width: 100%;
+  margin: 2.5rem;
+  padding: 2rem;
+  background-color: #D7AEA050;
+  border-radius: 20px;
+}
+
+.separador-curso {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  padding: 0 1rem;
+}
+
+.texto-separador-curso {
+  font-family: 'Inria Sans', sans-serif;
+  font-size: 1.25rem;
+  font-weight: bold;
+  color: #F8F8F9;
+  white-space: nowrap;
+}
+
+.linea-separador-curso {
+  flex: 1;
+  height: 2px;
+  background-color: #F8F8F9;
+  opacity: 0.3;
 }

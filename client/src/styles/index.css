@@ -78,8 +78,8 @@ body{
 
 .navbar{
   display: flex;
-  height: 7.2%;  /* ocupa el 7,2% de la pantalla */
-  width: 75%;  /* ocupa el 72% de la pantalla */
+  height: 7vh;
+   width: 75%;  /* ocupa el 72% de la pantalla */
   margin: 1.5rem 0 1.5rem 0; /* margen exterior */
   box-sizing: border-box;
   border-radius: 0.7rem; /* Bordes redondeados */
@@ -116,6 +116,17 @@ body{
   align-items: center;
 }
 
+.navbar-nombre-usuario{
+    display: flex;
+  gap: 1.5rem;
+  align-items: center;
+
+  /* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-family: 'Iosevka Charon';
+  font-size: large; /* tamaño de la fuente */
+  font-weight: bold; 
+}
+
 
 /*---------------------------------------------- ESTILOS DEL MENÚ LATERAL ---------------------------------------- */
 
@@ -138,6 +149,14 @@ body{
   display: flex;
   flex-direction: column;
   gap: 4rem;
+}
+
+.boton-abrir-menu{
+  color: #F8F8F9;
+  background: none;
+  border: none;
+  font-size: 1.5rem; /* opcional, para que se note bien */
+  cursor: pointer;
 }
 
 .menu-lateral.abierto {

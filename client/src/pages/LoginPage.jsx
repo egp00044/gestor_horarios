@@ -37,7 +37,7 @@ function LoginPage() {
     <div className="contenedor-principal-login">
       <div className='contenedor-izquierda'> 
 
-      <div className='aux'>
+      <div className='imagen-registro-login'>
         <img src={foto} alt="Imagen Lateral" className="imagen-centrada" />
       </div>
 

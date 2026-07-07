@@ -2,8 +2,7 @@ import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext';
 import { useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
-import foto from '../assets/foto.jpg';  // La ruta relativa correcta
-
+import foto from '../assets/foto-biblioteca.png';  // La ruta relativa correcta
 
 function RegisterPage() {
     const {
@@ -36,7 +35,7 @@ function RegisterPage() {
         <div className="contenedor-principal-login">
 
             <div className='contenedor-izquierda'> 
-                <div className='aux'>
+                <div className='imagen-registro-login'>
                 <img src={foto} alt="Imagen Lateral" className="imagen-centrada" />
                 </div>
             </div>
