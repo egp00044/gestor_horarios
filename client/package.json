@@ -12,8 +12,10 @@
   "dependencies": {
     "axios": "^1.9.0",
     "js-cookie": "^3.0.5",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
+    "primeicons": "^7.0.0",
+    "primereact": "^10.9.8",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
     "react-hook-form": "^7.56.1",
     "react-router-dom": "^7.5.2"
   },
