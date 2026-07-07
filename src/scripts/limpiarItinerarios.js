@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import Itinerario from '../models/itinerario.models.js'; // ajusta si tu archivo se llama distinto
+import Itinerario from '../models/itinerario.models.js'; 
 const MONGODB_URI = 'mongodb://localhost/gestorhorarios';
 
 async function limpiar() {

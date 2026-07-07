@@ -25,11 +25,11 @@ function HomePage(){
 
               <div className='home-page-bloque-texto'>
                 <div className='home-page-texto-principal'>
-                    LORE IPSUM LORE IPSUM LORE 
+                    Organiza tu horario académico en minutos 
                 </div>
 
                 <div className='home-page-sub-texto-principal'>
-                    LORE IPSUM LORE IPSUM LORE IPSUM LORE IPSUM LORE IPSUM LORE IPSUM LORE IPSUM 
+                    Elige tus asignaturas, comprueba los horarios disponibles y genera tu aplicación sin complicaciones
                 </div>
 
               </div>

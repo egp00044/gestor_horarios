@@ -1,6 +1,5 @@
 import mongoose from 'mongoose';
 
-// Indico a mongoodb que es lo que voy a guardar
 const itinerarioSchema = new mongoose.Schema({
     asignatura:{
         type: mongoose.Schema.Types.ObjectId,
@@ -49,5 +48,4 @@ const itinerarioSchema = new mongoose.Schema({
     timestamps: true
 })
 
-// me permite interactuar con el objeto 
 export default mongoose.model('Itinerario', itinerarioSchema)

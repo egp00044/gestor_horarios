@@ -1,106 +1,107 @@
-
 import User from '../models/user.models.js';
 import jwt from "jsonwebtoken";
 import bcrypt from 'bcryptjs';
 import { TOKEN_SECRET } from "../config.js";
-import {createAccessToken} from '../libs/jwt.js';
+import { createAccessToken } from '../libs/jwt.js';
 
+/**
+ * @file Controladores de autenticación y gestión de sesiones de usuario.
+ * @description Maneja el registro, inicio de sesión, verificación de estado y cierre de sesión mediante JWT en Cookies.
+ */
+
+/**
+ * Registra un nuevo usuario en el sistema.
+ * @async
+ * @param {import('express').Request} req - Petición de Express. Requiere `email`, `password` y `username` en el `req.body`.
+ * @param {import('express').Response} res - Respuesta de Express.
+ * @returns {Promise<void>} Devuelve el perfil del usuario registrado junto con la cookie de sesión.
+ */
 export const register = async (req, res) => {
-    try{
+    try {
+        const { email, password, username } = req.body;
 
-        const {email, password, username} = req.body
+        // Validar unicidad del correo electrónico
+        const userFoundByEmail = await User.findOne({ email });
+        if (userFoundByEmail) {
+            return res.status(400).json({ message: ["El correo ya está en uso"] });
+        }
 
-        const userFoundByEmail = await User.findOne({email});
-        if (userFoundByEmail)
-            return res.status(400).json({
-            message: ["El correo ya está en uso"],
-        });
+        // Validar unicidad del nombre de usuario
+        const userFoundByUsername = await User.findOne({ username });
+        if (userFoundByUsername) {
+            return res.status(400).json({ message: ["El usuario ya está en uso"] });
+        }
 
+        // Validar longitud de la contraseña
+        if (password.length < 6) {
+            return res.status(400).json({ message: ["La contraseña debe tener al menos 6 caracteres"] });
+        }
 
-        const userFoundByUsername = await User.findOne({username});
-        if(userFoundByUsername)
-            return res.status(400).json({
-            message: ["El usuario ya está en uso"],
-        });
+        // Encriptar la contraseña
+        const passwordHash = await bcrypt.hash(password, 10);
 
-
-        if (password.length < 6) 
-             return res.status(400).json({
-            message: ["La contraseña debe tener al menos 6 caracteres"],
-        });
-
-        // encriptamos el hash
-        const passwordHash = await bcrypt.hash(password, 10)
-
-        // creo un nuevo usuario
+        // Instanciar y guardar el nuevo usuario
         const newUser = new User({
-            username, 
-            email, 
-            password : passwordHash,
+            username,
+            email,
+            password: passwordHash,
         });
-
-        // guardo el nuevo usuario 
         const userSaved = await newUser.save();
 
-        // creo el token
-        const token = await createAccessToken({id: userSaved._id});
+        // Generar token de acceso
+        const token = await createAccessToken({ id: userSaved._id });
 
-        // envio la repuesta
+        // Configurar la cookie de autenticación segura
         res.cookie('token', token, {
-            // Solo accesible por el servidor (Seguridad contra XSS)
-            httpOnly: true, 
-            
-            // Solo se envía por HTTPS (True en producción, False en desarrollo)
-            secure: process.env.NODE_ENV === "production", 
-            
-            // Lax es ideal para desarrollo en localhost
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
             sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-            
-            // Opcional: añade un tiempo de vida (ej. 1 día)
-            maxAge: 24 * 60 * 60 * 1000
+            maxAge: 24 * 60 * 60 * 1000 // 1 día
         });
         
-        res.json({
-            id : userSaved._id,
-            username : userSaved.username,
-            email : userSaved.email,
+        res.status(201).json({
+            id: userSaved._id,
+            username: userSaved.username,
+            email: userSaved.email,
             createdAt: userSaved.createdAt,
-            updateAt: userSaved.updatedAt,
+            updatedAt: userSaved.updatedAt,
         });
 
-    }catch(error){
-        res.status(500).json({message: error.message});
+    } catch (error) {
+        console.error('Error en el registro de usuario:', error);
+        res.status(500).json({ message: [error.message] });
     }
 };
 
+/**
+ * Autentica a un usuario existente verificando sus credenciales.
+ * @async
+ * @param {import('express').Request} req - Petición de Express con `username` y `password` en el cuerpo.
+ * @param {import('express').Response} res - Respuesta de Express.
+ * @returns {Promise<void>} Devuelve el perfil del usuario autenticado y establece la cookie del token.
+ */
 export const login = async (req, res) => {
-
     try {
         const { username, password } = req.body;
         const userFound = await User.findOne({ username });
 
-        if (!userFound){
-            return res.status(400).json(["Usuario incorrecto"]);
+        if (!userFound) {
+            return res.status(400).json({ message: ["Usuario incorrecto"] });
         }
 
+        // Comparar contraseñas hashificadas
         const isMatch = await bcrypt.compare(password, userFound.password);
-        if (!isMatch){
-            return res.status(400).json(["Contraseña incorrecta"]);
+        if (!isMatch) {
+            return res.status(400).json({ message: ["Contraseña incorrecta"] });
         }
 
-        const token = await createAccessToken({ id: userFound._id,  username: userFound.username, });
+        // Generar token incluyendo datos mínimos en el payload
+        const token = await createAccessToken({ id: userFound._id, username: userFound.username });
 
         res.cookie('token', token, {
-            // Solo accesible por el servidor (Seguridad contra XSS)
-            httpOnly: true, 
-            
-            // Solo se envía por HTTPS (True en producción, False en desarrollo)
-            secure: process.env.NODE_ENV === "production", 
-            
-            // Lax es ideal para desarrollo en localhost
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
             sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-            
-            // Opcional: añade un tiempo de vida (ej. 1 día)
             maxAge: 24 * 60 * 60 * 1000
         });
 
@@ -113,60 +114,72 @@ export const login = async (req, res) => {
         });
 
     } catch (error) {
-        res.status(500).json({ message: error.message });
+        console.error('Error en el login de usuario:', error);
+        res.status(500).json({ message: [error.message] });
     }
 };
 
-
+/**
+ * Verifica la validez del token guardado en las cookies para mantener la sesión activa en el frontend.
+ * @async
+ * @param {import('express').Request} req - Petición de Express que lee la cookie `token`.
+ * @param {import('express').Response} res - Respuesta de Express.
+ * @returns {void} Devuelve los datos esenciales del usuario si el token es válido.
+ */
 export const verifyToken = async (req, res) => {
     const { token } = req.cookies;
     if (!token) return res.status(401).json({ message: "No autorizado" });
 
     jwt.verify(token, TOKEN_SECRET, async (error, user) => {
-        if (!token) return res.status(401).json({ message: "No autorizado" });
+        if (error) return res.status(401).json({ message: "No autorizado" });
 
-        const userFound = await User.findById(user.id);
-        
-        // Si el usuario fue eliminado, userFound será null
-        if (!userFound) {
-            return res.status(401).json({ message: "El usuario ya no existe" });
+        try {
+            const userFound = await User.findById(user.id);
+            if (!userFound) {
+                return res.status(401).json({ message: "El usuario ya no existe" });
+            }
+
+            return res.json({
+                id: userFound._id,
+                username: userFound.username,
+                email: userFound.email,
+            });
+        } catch (dbError) {
+            console.error('Error al buscar usuario en verifyToken:', dbError);
+            return res.status(500).json({ message: "Error interno del servidor" });
         }
-
-        // Si existe, devolvemos los datos reales de la BD
-        return res.json({
-            id: userFound._id,
-            username: userFound.username,
-            email: userFound.email,
-        });
     });
 };
 
-
+/**
+ * Cierra la sesión del usuario invalidando y expirando de inmediato la cookie del token.
+ * @param {import('express').Request} req - Petición de Express.
+ * @param {import('express').Response} res - Respuesta de Express.
+ * @returns {void} Envía un código de estado 200 de éxito.
+ */
 export const logout = (req, res) => {
     res.cookie('token', "", {
-        // Solo accesible por el servidor (Seguridad contra XSS)
-        httpOnly: true, 
-        
-        // Solo se envía por HTTPS (True en producción, False en desarrollo)
-        secure: process.env.NODE_ENV === "production", 
-        
-        // Lax es ideal para desarrollo en localhost
+        httpOnly: true,
+        secure: process.env.NODE_ENV === "production",
         sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-        
-        // CAMBIO CLAVE: Fecha en el pasado para que el navegador la borre YA
-        expires: new Date(0), 
-        
-        // Eliminamos maxAge porque queremos que muera, no que dure un día
+        expires: new Date(0), // Forzar expiración inmediata en el navegador
     });
     return res.sendStatus(200);
 };
 
+/**
+ * Obtiene el perfil completo del usuario autenticado a través de los datos inyectados por el middleware de validación.
+ * @async
+ * @param {import('express').Request} req - Requiere `req.user.id` provisto por el middleware de protección de rutas.
+ * @param {import('express').Response} res - Respuesta de Express.
+ * @returns {Promise<void>}
+ */
 export const profile = async (req, res) => {
     try {
         const userFound = await User.findById(req.user.id);
 
         if (!userFound) {
-            return res.status(404).json({ message: "User not found" });
+            return res.status(404).json({ message: "Usuario no encontrado" });
         }
 
         return res.json({
@@ -177,6 +190,7 @@ export const profile = async (req, res) => {
             updatedAt: userFound.updatedAt,
         });
     } catch (error) {
+        console.error('Error al obtener perfil de usuario:', error);
         return res.status(500).json({ message: error.message });
     }
 };

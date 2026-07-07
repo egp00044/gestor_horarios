@@ -1,11 +1,10 @@
 import mongoose from 'mongoose'
 
-// Indico a mongoodb que es lo que voy a guardar
 const asignaturaSchema = new mongoose.Schema({
     nombre: {
         type: String,
         required: true,
-        trim: true, // elimina los espacios en blanco al comienzo y final de la cadena
+        trim: true, 
         unique: true,
     },
     curso: {
@@ -39,16 +38,13 @@ const asignaturaSchema = new mongoose.Schema({
     timestamps: true
 })
 
-// En el modelo Asignatura.js
 asignaturaSchema.virtual('itinerarios_detallados', {
-    ref: 'Itinerario',      // El modelo donde buscar
-    localField: '_id',      // Campo de Asignatura
-    foreignField: 'asignatura', // Campo en Itinerario que referencia a Asignatura
+    ref: 'Itinerario',      
+    localField: '_id',  
+    foreignField: 'asignatura',
 });
 
-// Asegúrate de que los virtuals se incluyan en el JSON
 asignaturaSchema.set('toObject', { virtuals: true });
 asignaturaSchema.set('toJSON', { virtuals: true });
 
-// me permite interactuar con el objeto 
 export default mongoose.model('Asignatura', asignaturaSchema)

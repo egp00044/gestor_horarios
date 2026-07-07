@@ -44,7 +44,7 @@ function HorariosIndex() {
   const horariosUsuario = horarios || [];
   
   const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
-const horas = ['08:30', '09:30', '10:30', '11:30', '12:30', '13:30', '14:30',
+  const horas = ['08:30', '09:30', '10:30', '11:30', '12:30', '13:30', '14:30',
      '15:30', '16:30', '17:30', '18:30', '19:30', '20:30'];
 
   return (
@@ -64,20 +64,9 @@ const horas = ['08:30', '09:30', '10:30', '11:30', '12:30', '13:30', '14:30',
 
 
       <div className="contenedor-listado-horarios">
-      {horariosUsuario.map((horario) => {
-        // Usamos directamente los itinerarios guardados en el propio horario,
-        // no el contexto global (que mezclaría otros grupos/prácticas no elegidos)
+        {horariosUsuario.map((horario) => {
+        // Usamos directamente los itinerarios guardados en el propio horario -> no el contexto global (que mezclaría otros grupos/prácticas no elegidos)
         const itinerariosDelHorario = horario.itinerarios || [];
-
-
-
-console.log("Itinerarios del horario", horario.nombre, ":", itinerariosDelHorario.map(i => ({
-  dia: JSON.stringify(i.dia),
-  hora_inicio: JSON.stringify(i.hora_inicio),
-  modalidad: i.modalidad
-})));
-
-
 
 
         return (

@@ -14,9 +14,9 @@ const app = express();
 app.use(
   cors({
     origin: (origin, callback) => {
-      callback(null, true); // Permitir cualquier origen durante desarrollo (incluyendo ngrok)
+      callback(null, true); // Permitir cualquier origen durante desarrollo -----> ngrok
     },
-  credentials: true // si usas cookies o auth con sesiones
+  credentials: true 
 }));
 
 app.use(morgan('dev'));
@@ -29,8 +29,6 @@ app.use("/api", asignaturaRoutes);
 app.use("/api", horarioRoutes);
 app.use("/api", itinerarioRoutes);
 
-
-// NUEVO  
 if (process.env.NODE_ENV === "production") {
   const path = await import("path");
   app.use(express.static("client/dist"));

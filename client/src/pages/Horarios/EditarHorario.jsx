@@ -117,9 +117,8 @@ function EditarHorario() {
   const asignaturasIds = horarioActual.asignaturas.map(a => a._id || a); // Obtener IDs de asignaturas del horario
   const itinerariosDelHorario = horarioActual.itinerarios || [];
   const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
-  const horas = ['08:30-09:30', '09:30-10:30', '10:30-11:30', '11:30-12:30', '12:30-13:30', '13:30-14:30', '14:30-15:30',
-      '15:30-16:30', '16:30-17:30', '17:30-18:30', '18:30-19:30', '19:30-20:30', '20:30-21:30'];
-
+  const horas = ['08:30', '09:30', '10:30', '11:30', '12:30', '13:30', '14:30',
+     '15:30', '16:30', '17:30', '18:30', '19:30', '20:30'];
 
   const abrirModal = () => {
     setSeleccionTemporal([...asignaturasSeleccionadas]);
@@ -238,85 +237,90 @@ function EditarHorario() {
 
 
       <div className='contenedor-editar-horario'>
-
-        <div className="contenedor-editar-horario-matriz">
-          
+        <div className="contenedor-horario-y-nombre">
           <div className="edicion-nombre-horario">
-            <input
-              type="text"
-              id="nombre"
-              className="intup-nombre-horario"
+            <input type="text" id="nombre" className="input-nombre-horario"
               value={nombreHorario}
               onChange={(e) => setNombreHorario(e.target.value)}
               placeholder="Ej: Horario de Matemáticas"
             />
           </div>
+        
+          <div className="contenedor-editar-horario-matriz">
+            <div className="listado-matriz-horario">
+              {[...Array(horas.length + 1)].map((_, rowIndex) => (
+                <div key={rowIndex} className="listado-fila-horario">
+                  {[...Array(diasSemana.length + 1)].map((_, colIndex) => {
+                    if (rowIndex === 0) {
+                      return (
+                        <div key={colIndex} className="listado-celda-horario-dias">
+                          {colIndex === 0 ? '' : diasSemana[colIndex - 1]}
+                        </div>
+                      );
+                    }
+                    if (colIndex === 0) {
+                      return (
+                        <div key={colIndex} className="listado-celda-horario-horas">
+                          {horas[rowIndex - 1]}
+                        </div>
+                      );
+                    }
+
+                    const diaActual = diasSemana[colIndex - 1];
+                    const horaInicioActual = horas[rowIndex - 1].split('-')[0];
 
 
-          <div className="matriz-horario">
-            {[...Array(horas.length + 1)].map((_, rowIndex) => (
-              <div key={rowIndex} className="fila-horario">
+                    const ocupadaPorAnterior = itinerariosDelHorario.some(itin => {
+                      if (itin.dia?.trim() !== diaActual) return false;
+                      const inicioIndex = horas.indexOf(itin.hora_inicio?.trim());
+                      const esDobleHora = itin.hora_fin?.trim() === horas[inicioIndex + 2];
+                      return esDobleHora && horas[inicioIndex + 1] === horaInicioActual;
+                    });
+                    if (ocupadaPorAnterior) return null;
 
-                {[...Array(diasSemana.length + 1)].map((_, colIndex) => {
-                  if (rowIndex === 0) {
-                    // Primera fila: mostrar días (menos columna 0)
+                    const itinerarioEncontrado = itinerariosDelHorario.find(itin =>
+                      itin.dia?.trim() === diaActual && itin.hora_inicio?.trim() === horaInicioActual
+                    );
+
+                    const inicioIndex = horas.indexOf(horaInicioActual);
+                    const esDobleHora = itinerarioEncontrado &&
+                      itinerarioEncontrado.hora_fin?.trim() === horas[inicioIndex + 2];
+                    const rowSpan = esDobleHora ? 2 : 1;
+
+                    const asignaturaEncontrada = itinerarioEncontrado ? horarioActual.asignaturas.find(asig =>
+                      String(asig._id) === String(itinerarioEncontrado.asignatura?._id || itinerarioEncontrado.asignatura)
+                    ) : null;
+
                     return (
-                      <div key={colIndex} className="celda-horario-dias">
-                        {colIndex === 0 ? '' : diasSemana[colIndex - 1]}
+                      <div key={colIndex} className="celda-horario" style={{ gridRow: `span ${rowSpan}` }}>
+
+                        {itinerarioEncontrado ? (
+                          <>
+                            <div className='listado-celda-horario-titulo-asignatura'>
+                              {itinerarioEncontrado.nombre_asignatura || asignaturaEncontrada?.nombre || 'Asignatura'}
+                            </div>
+                            <div className='listado-celda-horario-caracteristicas-asignatura'>
+                              <div className='listado-celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
+                              <div className='listado-celda-horario-asignatura-informacion'>cuatri {asignaturaEncontrada?.cuatrimestre}</div>
+                              <div className='listado-celda-horario-asignatura-informacion'>curso {asignaturaEncontrada?.curso}</div>
+                            </div>
+                          </>
+                        ) : (
+                          <>&nbsp;</>
+                        )}
                       </div>
                     );
-                  }
-
-                  if (colIndex === 0) {
-                    // Primera columna: mostrar horas (menos fila 0)
-                    return (
-                      <div key={colIndex} className="celda-horario-horas">
-                        {horas[rowIndex - 1]}
-                      </div>
-                    );
-                  }
-
-                  // Celdas con itinerarios: busco el itinerario que coincida con el día y hora
-                  const diaActual = diasSemana[colIndex - 1];
-                  const horaInicioActual = horas[rowIndex - 1].split('-')[0]; 
-
-                    
-                  const itinerarioEncontrado = itinerariosDelHorario.find(itin => {
-                    return itin.dia === diaActual && itin.hora_inicio === horaInicioActual;
-                  });
-
-     
-                  const asignaturaEncontrada = itinerarioEncontrado ? horarioActual.asignaturas.find(asig =>
-                    String(asig._id) === String(itinerarioEncontrado.asignatura?._id || itinerarioEncontrado.asignatura)
-                  ) : null;
-                                            
-
-                  return (
-                    <div key={colIndex} className="celda-horario">
-                      {itinerarioEncontrado ? (
-                        <>
-                          <div className='celda-horario-titulo-asignatura'>
-                            {itinerarioEncontrado.nombre_asignatura || asignaturaEncontrada?.nombre || 'Asignatura'}
-                          </div>
-                          <div className='celda-horario-caracteristicas-asignatura'>
-                            <div className='celda-horario-asignatura-informacion'>{itinerarioEncontrado.modalidad}</div>
-                            <div className='celda-horario-asignatura-informacion'>cuatri {asignaturaEncontrada.cuatrimestre}</div>
-                            <div className='celda-horario-asignatura-informacion'>curso {asignaturaEncontrada.curso}</div>
-                          </div>
-                        </>
-                      ) : (
-                        <>&nbsp;</>  // celda vacía
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+                  })}
+                </div>
+              ))}
+            </div>
           </div>
         </div>
 
-
         <div className='contenedor-botones-horario'>
+
+          <button type="button" className='boton-horario' onClick={() => navigate('/horarios')}> Cancelar </button>
+          
           <button type="button" className='boton-horario' onClick={handleSubmit} >Guardar cambios</button>
 
           <div className="contenedor-menu-desplegable">
@@ -324,6 +328,8 @@ function EditarHorario() {
             <button className='boton-horario' onClick={abrirModal}>
               Editar Asignaturas
             </button>
+
+         
 
             {menuAbierto && (
               <div className="modal-desplegable" onClick={handleCancelar}>
@@ -488,6 +494,9 @@ function EditarHorario() {
 
           </div>        
         </div>
+
+
+
       </div>
     </div>
   );

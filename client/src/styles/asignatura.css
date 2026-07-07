@@ -10,7 +10,7 @@
 /* Contenedor principal centrado */
 .contenedor-principal-asignaturas {
   padding: 1rem;
-  max-width: 95%;
+  max-width:98%;
   width: 100%;
   min-height: 100vh;
 
@@ -22,7 +22,6 @@
 
 .cabecera-asignaturas {
   width: 100%;
-  margin-bottom: 2rem;
   padding: 1rem; /* Ayuda con el espaciado */
 
 /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
@@ -35,8 +34,10 @@
 .titulo-vista-asignaturas {
   flex: 1;
 
+  justify-content: flex-start;
+  align-items: flex-start;
+
 /* --- CARACTERÍSTICAS DEL TEXTO --- */
-  text-align: center;
   color: #FAF9F9;
   font-weight: bold;
   font-size: 1.5rem;
@@ -160,7 +161,7 @@
 
 .bloque-curso {
   width: 100%;
-  margin: 2.5rem;
+  margin: 0.75rem;
   padding: 2rem;
   background-color: #D7AEA050;
   border-radius: 20px;

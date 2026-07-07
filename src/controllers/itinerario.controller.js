@@ -1,148 +1,151 @@
 import Itinerario from '../models/itinerario.models.js';
 import Horario from '../models/horario.models.js';
 import bcrypt from 'bcryptjs';
-import {createAccessToken} from '../libs/jwt.js';
+import { createAccessToken } from '../libs/jwt.js';
+import mongoose from 'mongoose';
 
-import mongoose from 'mongoose'; 
-/* 
-    Obtengo un listado de todos los itinerarioss de el base de datos
-*/ 
+/**
+ * @file Controles de gestión para los itinerarios académicos.
+ * @description Maneja las operaciones CRUD y filtros específicos para el modelo Itinerario.
+ */
+
+/**
+ * Obtiene un listado de todos los itinerarios de la base de datos.
+ * * @async
+ * @param {import('express').Request} req - Objeto de petición de Express.
+ * @param {import('express').Response} res - Objeto de respuesta de Express.
+ * @returns {Promise<void>} Devuelve una respuesta JSON con el array de itinerarios o un error 500.
+ */
 export const getItinerarios = async (req, res) => {
     try {
-        //Obtiene todos los itinerarios de el base de datos
         const itinerarios = await Itinerario.find();
-
-        //Devuelve el respuesta en formato JSON
         res.json(itinerarios);
-
     } catch (error) {
-        // Manejo de errores si ocurre algo con el base de datos
-        console.error(error);
+        console.error('Error en getItinerarios:', error);
         res.status(500).json({ message: 'Error al obtener los itinerarios' });
     }
 };
 
-/* 
-    Obtengo un listado de todos los itinerarios de una asignatura 
-*/ 
+/**
+ * Obtiene todos los itinerarios vinculados a una asignatura específica.
+ * * @async
+ * @param {import('express').Request} req - Objeto de petición de Express, requiere `req.params.asignaturaId`.
+ * @param {import('express').Response} res - Objeto de respuesta de Express.
+ * @returns {Promise<void>} Devuelve una respuesta JSON con los itinerarios filtrados.
+ */
 export const getItinerarioPorAsignatura = async (req, res) => {
     try {
-        //Obtiene todos los itinerarios de la base de datos
         const itinerarios = await Itinerario.find({
             asignatura: req.params.asignaturaId
-        });        // Trae todos los campos de las horario
-
-        //Devuelve la respuesta en formato JSON
+        });
         res.json(itinerarios);
-
     } catch (error) {
-        // Manejo de errores si ocurre algo con la base de datos
-        console.error(error);
+        console.error('Error en getItinerarioPorAsignatura:', error);
         res.status(500).json({ message: 'Error al obtener los itinerarios' });
     }
 };
 
-
-    /* 
-        Obtengo un listado de todos los itinerarios de una horario 
-    */ 
-    export const getItinerariosPorHorario = async (req, res) => {
-        try {
-            // Obtengo el horario recibido 
-            const { horarioId } = req.params;
-            const horario  = await Horario.findById(horarioId);
-            if (!horario) {
-                return res.status(404).json({ message: 'Horario no encontrado' });
-            }
-
-            // Extraigo los ids de las asignaturas que componen el horario
-            const asignaturaIds = horario.asignaturas.map(asig => asig._id);
-            if (!asignaturaIds || asignaturaIds.length === 0){
-                return res.status(404).json({ message: 'Asignaturas no encontradas' });
-            }
-
-            //Obtiene todos los itinerarios de la base de datos
-            const itinerarios = await Itinerario.find({
-                asignatura:{ $in: asignaturaIds }
-            }).populate('asignatura'); 
-
-            //Devuelve la respuesta en formato JSON
-            res.json(itinerarios);
-
-        } catch (error) {
-            // Manejo de errores si ocurre algo con la base de datos
-            console.error(error);
-            res.status(500).json({ message: 'Error al obtener los itinerarios' });
+/**
+ * Obtiene los itinerarios basándose en las asignaturas contenidas dentro de un horario específico.
+ * * @async
+ * @param {import('express').Request} req - Objeto de petición de Express, requiere `req.params.horarioId`.
+ * @param {import('express').Response} res - Objeto de respuesta de Express.
+ * @returns {Promise<void>} Responde con la lista de itinerarios con la asignatura poblada, o error 404/500.
+ */
+export const getItinerariosPorHorario = async (req, res) => {
+    try {
+        const { horarioId } = req.params;
+        const horario = await Horario.findById(horarioId);
+        
+        if (!horario) {
+            return res.status(404).json({ message: 'Horario no encontrado' });
         }
-    };
 
+        const asignaturaIds = horario.asignaturas.map(asig => asig._id);
+        if (!asignaturaIds || asignaturaIds.length === 0) {
+            return res.status(404).json({ message: 'Asignaturas no encontradas en este horario' });
+        }
 
+        const itinerarios = await Itinerario.find({
+            asignatura: { $in: asignaturaIds }
+        }).populate('asignatura');
 
-/* 
-    Obtengo un listado del itinerario por asignatura y turno 
-*/ 
+        res.json(itinerarios);
+    } catch (error) {
+        console.error('Error en getItinerariosPorHorario:', error);
+        res.status(500).json({ message: 'Error al obtener los itinerarios' });
+    }
+};
+
+/**
+ * Obtiene los itinerarios filtrados por asignatura y turno.
+ * * @async
+ * @param {import('express').Request} req - Requiere `req.params.turno` y `req.params.asignaturaId`.
+ * @param {import('express').Response} res - Objeto de respuesta de Express.
+ * @returns {Promise<void>}
+ */
 export const getItinerarioPorTurno = async (req, res) => {
     try {
         const { turno, asignaturaId } = req.params;
 
-        // Validación básica
         if (!asignaturaId || !turno) {
             return res.status(400).json({ message: 'Faltan parámetros: asignaturaId o turno' });
         }
 
-        // Buscar itinerarios por asignatura y turno
         const itinerarios = await Itinerario.find({
             asignatura: asignaturaId,
             turno: turno,
         });
 
         res.json(itinerarios);
-
     } catch (error) {
-        console.error(error);
+        console.error('Error en getItinerarioPorTurno:', error);
         res.status(500).json({ message: 'Error al obtener los itinerarios por turno' });
     }
 };
 
-/* 
-    Obtengo un listado del itinerario por asignatura y modalidad 
-*/ 
+/**
+ * Obtiene los itinerarios filtrados por asignatura y modalidad.
+ * * @async
+ * @param {import('express').Request} req - Requiere `req.params.modalidad` y `req.params.asignaturaId`.
+ * @param {import('express').Response} res - Objeto de respuesta de Express.
+ * @returns {Promise<void>}
+ */
 export const getItinerarioPorModalidad = async (req, res) => {
     try {
         const { modalidad, asignaturaId } = req.params;
 
-        // Validación básica
         if (!asignaturaId || !modalidad) {
             return res.status(400).json({ message: 'Faltan parámetros: asignaturaId o modalidad' });
         }
 
-        // Buscar itinerarios por asignatura y modalidad
         const itinerarios = await Itinerario.find({
             asignatura: asignaturaId,
             modalidad: modalidad,
         });
 
         res.json(itinerarios);
-
     } catch (error) {
-        console.error(error);
+        console.error('Error en getItinerarioPorModalidad:', error);
         res.status(500).json({ message: 'Error al obtener los itinerarios por modalidad' });
     }
 };
 
-/* 
-    Obtengo un listado del itinerario por asignatura, modalidad y turno
-*/ 
+/**
+ * Obtiene los itinerarios filtrados por asignatura, modalidad y turno en conjunto.
+ * * @async
+ * @param {import('express').Request} req - Requiere `req.params.turno`, `req.params.modalidad` y `req.params.asignaturaId`.
+ * @param {import('express').Response} res - Objeto de respuesta de Express.
+ * @returns {Promise<void>}
+ */
 export const getItinerarioPorTurnoModalidad = async (req, res) => {
     try {
         const { turno, modalidad, asignaturaId } = req.params;
 
-        // Validación básica
         if (!asignaturaId || !turno || !modalidad) {
-            return res.status(400).json({ message: 'Faltan parámetros: asignaturaId o turno o modalidad' });
+            return res.status(400).json({ message: 'Faltan parámetros: asignaturaId, turno o modalidad' });
         }
 
-        // Buscar itinerarios por asignatura, turno y modalidad
         const itinerarios = await Itinerario.find({
             turno: turno, 
             modalidad: modalidad,
@@ -150,33 +153,30 @@ export const getItinerarioPorTurnoModalidad = async (req, res) => {
         });
 
         res.json(itinerarios);
-
     } catch (error) {
-        console.error(error);
+        console.error('Error en getItinerarioPorTurnoModalidad:', error);
         res.status(500).json({ message: 'Error al obtener los itinerarios por turno y modalidad' });
     }
 };
 
-
-
-/* 
-    Crea un nuevo Itinerario con los datos recibidos
-*/ 
+/**
+ * Crea y almacena un nuevo Itinerario en la base de datos.
+ * * @async
+ * @param {import('express').Request} req - Objeto de petición. El cuerpo (`req.body`) debe contener las propiedades del itinerario.
+ * @param {import('express').Response} res - Objeto de respuesta de Express.
+ * @returns {Promise<void>} Responde con el objeto guardado o un código de estado de error (400 o 500).
+ */
 export const createItinerario = async (req, res) => {
-    // Obtengo los datos de el nuevo Itinerario
      const { asignatura, dia, hora_inicio, hora_fin, turno, modalidad } = req.body;
 
-    // Validación básica para asegurar que los campos no estén vacíos
     if (!asignatura || !dia || !hora_inicio || !hora_fin || !turno || !modalidad) {
         return res.status(400).json({ message: 'Faltan datos necesarios' });
     }
 
-    // Verifica si el asignatura es un ObjectId válido
     if (!mongoose.Types.ObjectId.isValid(asignatura)) {
         return res.status(400).json({ message: 'El ID de la asignatura no es válido' });
     }
 
-    // Creo el objeto 
     const nuevoItinerario = new Itinerario({
         asignatura,
         dia,
@@ -188,58 +188,77 @@ export const createItinerario = async (req, res) => {
     
     try {
         const guardaItinerario = await nuevoItinerario.save();
-        res.json(guardaItinerario);
+        res.status(201).json(guardaItinerario);
     } catch (error) {
-        console.error(error);
+        console.error('Error en createItinerario:', error);
         res.status(500).json({ message: 'Error al guardar el itinerario' });
     }
 };
 
-/* 
-    Obtengo una única Itinerario a partir del id recibido
-*/ 
+/**
+ * Obtiene un único itinerario por su ID.
+ * * @async
+ * @param {import('express').Request} req - Requiere `req.params.id`.
+ * @param {import('express').Response} res - Objeto de respuesta de Express.
+ * @returns {Promise<void>}
+ */
 export const getItinerario = async (req, res) => {
-    // Obtiene el Itinerario correspondiente al id recibido (si lo hubiera)
-    const itinerario = await Itinerario.findById(req.params.id);
+    try {
+        const itinerario = await Itinerario.findById(req.params.id);
 
-    // En caso de no obtener el itinerario de el BBDD reportar el error
-    if(!itinerario) 
-        return res.status(404).json({message: 'itinerario no hallado'});
+        if (!itinerario) {
+            return res.status(404).json({ message: 'Itinerario no hallado' });
+        }
 
-    //Devuelve el respuesta en formato JSON
-    res.json(itinerario);
+        res.json(itinerario);
+    } catch (error) {
+        console.error('Error en getItinerario:', error);
+        res.status(500).json({ message: 'Error al buscar el itinerario' });
+    }
 };
 
-/* 
-    Actualizo el Itinerario correspondiente al id recibido
-*/ 
+/**
+ * Actualiza un itinerario existente por su ID con los datos enviados en el cuerpo de la petición.
+ * * @async
+ * @param {import('express').Request} req - Requiere `req.params.id` y los campos modificados en `req.body`.
+ * @param {import('express').Response} res - Objeto de respuesta de Express.
+ * @returns {Promise<void>} Devuelve el documento actualizado.
+ */
 export const updateItinerario = async (req, res) => {
-    // Obtiene el Itinerario correspondiente al id recibido (si el hubiera)
-    // Actualizo el Itinerario con los nuevos datos
-    const itinerario = await Itinerario.findByIdAndUpdate(req.params.id, req.body, {
-        new: true
-    });
+    try {
+        const itinerario = await Itinerario.findByIdAndUpdate(req.params.id, req.body, {
+            new: true
+        });
 
-    // En caso de no obtener el itinerario de el BBDD reportar el error
-    if(!itinerario) 
-        return res.status(404).json({message: 'itinerario no hallado'});
+        if (!itinerario) {
+            return res.status(404).json({ message: 'Itinerario no hallado' });
+        }
 
-    //Devuelve el respuesta en formato JSON
-    res.json(itinerario);
+        res.json(itinerario);
+    } catch (error) {
+        console.error('Error en updateItinerario:', error);
+        res.status(500).json({ message: 'Error al actualizar el itinerario' });
+    }
 };
 
-/* 
-    Elimino el itinerario correspondiente al id recibido
-*/ 
+/**
+ * Elimina un itinerario de la base de datos por su ID.
+ * * @async
+ * @param {import('express').Request} req - Requiere `req.params.id`.
+ * @param {import('express').Response} res - Objeto de respuesta de Express.
+ * @returns {Promise<void>} Envía un estado 204 sin contenido si la operación es exitosa.
+ */
 export const deleteItinerario = async (req, res) => {
-    // Obtiene el itinerario correspondiente al id recibido (si el hubiera)
-    // Elimino el itinerario
-    const itinerario = await Itinerario.findByIdAndDelete(req.params.id); // Reemplaza 'itinerario' por 'Itinerario'
+    try {
+        const itinerario = await Itinerario.findByIdAndDelete(req.params.id);
 
-    // En caso de no obtener el itinerario de el BBDD reportar el error
-    if(!itinerario) 
-        return res.status(404).json({message: 'itinerario no hallado'});    
-    
-    // Devuelve el éxito de el operación
-    return res.sendStatus(204);
+        if (!itinerario) {
+            return res.status(404).json({ message: 'Itinerario no hallado' });
+        }    
+        
+        res.sendStatus(204);
+    } catch (error) {
+        console.error('Error en deleteItinerario:', error);
+        res.status(500).json({ message: 'Error al eliminar el itinerario' });
+    }
 };

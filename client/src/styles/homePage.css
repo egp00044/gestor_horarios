@@ -105,7 +105,7 @@
   padding: 1rem; /* Margen con los elementos internos */
   border-radius: 0.75rem;  /* radio de las esquinas */
 
-  background-image: url('../assets/imagen2.jpg');
+  background-image: url('../assets/imagen_6.jpg');
   background-size: cover;     /* la imagen cubre todo el contenedor */
   background-position: center; /* centra la imagen */
   background-repeat: no-repeat; /* no repite la imagen */
@@ -160,7 +160,7 @@
   padding: 1rem; /* Margen con los elementos internos */
   border-radius: 0.75rem;  /* radio de las esquinas */
 
-  background-image: url('../assets/imagen2.jpg');
+  background-image: url('../assets/imagen1.png');
   background-size: cover;     /* la imagen cubre todo el contenedor */
   background-position: center; /* centra la imagen */
   background-repeat: no-repeat; /* no repite la imagen */

@@ -96,6 +96,8 @@ const navigate = useNavigate();
       }
 
       setSoluciones(respuesta.data.horarios);       
+      setWarnings(respuesta.data.warnings || []);
+
       setPasoActual(5); 
 
     } catch (error) {
@@ -175,6 +177,8 @@ const navigate = useNavigate();
   const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
   const horas = ['08:30-09:30', '09:30-10:30', '10:30-11:30', '11:30-12:30', '12:30-13:30', '13:30-14:30', '14:30-15:30',
       '15:30-16:30', '16:30-17:30', '17:30-18:30', '18:30-19:30', '19:30-20:30', '20:30-21:30'];
+const horasInicio = horas.map(h => h.split('-')[0]);
+
 
   const asignaturasPorCurso = asignaturas.reduce((acc, asignatura) => {
     const curso = asignatura.curso;
@@ -213,7 +217,7 @@ const navigate = useNavigate();
 
       <div className="contenedor-wizard">
         {pasoActual === 1 && (
-          <div className="paso">
+          <div className="paso paso-cursadas">
 
             <div className='titulo-contenedor-creacion-horario'> 
               <h1> Selecciona las asignaturas ya cursadas</h1>
@@ -322,7 +326,7 @@ const navigate = useNavigate();
 
 
         {pasoActual === 2 && (
-          <div className="paso">
+          <div className="paso paso-excluidas">
 
             <div className='titulo-contenedor-creacion-horario'> 
               <h1> Selecciona las asignaturas que no te interese cursar este curso</h1>
@@ -438,7 +442,7 @@ const navigate = useNavigate();
         )}
 
         {pasoActual === 3 && (
-          <div className="paso">
+          <div className="paso paso-deseadas">
 
             <div className='titulo-contenedor-creacion-horario'> 
               <h1> Selecciona las asignaturas que si te interese cursar este curso</h1>
@@ -577,8 +581,8 @@ const navigate = useNavigate();
             </div>
 
             <div className='contenedor-botones-navegacion-creacion-horario-parametros'> 
-              <button type="button" onClick={handleSubmit} className='boton-individual-general'>Crear horario</button>
               <button className='boton-individual-general' onClick={() => setPasoActual(3)}>Anterior</button>         
+              <button type="button" onClick={handleSubmit} className='boton-individual-general'>Crear horario</button>
             </div>
 
 
@@ -670,9 +674,26 @@ const navigate = useNavigate();
         {pasoActual === 5 && (
           <div className="paso">
 
-            <div className='titulo-contenedor-creacion-horario'> 
-              <h1>Horarios generados</h1>
-            </div>
+              <div className='cabecera-paso-horarios-generados'>
+                <div className='titulo-contenedor-creacion-horario'> 
+                  <h1>Estos son los horarios generados según los parámetros</h1> 
+                </div>
+
+                <div className='contenedor-botones-navegacion-creacion-horario-parametros'> 
+                  <button className='boton-individual-general' onClick={() => setPasoActual(4)}>Anterior</button>  
+                </div>
+              </div>
+
+
+              {warnings.length > 0 && (
+      <div className="contenedor-warnings-horario">
+        {warnings.map((warning, idx) => (
+          <div key={idx} className="warning-horario">
+            {warning}
+          </div>
+        ))}
+      </div>
+    )}
 
             <div className='cuerpo-contenedor-creacion-horario-generado'> 
 
@@ -703,8 +724,24 @@ const navigate = useNavigate();
                 });
 
                 return (
-                  <div key={index} className="opcion-horario-generado">
-                    <h2>Opción {index + 1}</h2>
+                  <div key={index} className="opcion-horario-generado">  
+
+                
+                  
+                  
+
+                  <div className="edicion-nombre-horario">
+                    <input type="text" id="nombre" className="input-nombre-horario"
+                      value={nombreHorario}
+                      onChange={(e) => setNombreHorario(e.target.value)}
+                      placeholder="Ej: Horario de Matemáticas"
+                    />
+
+                    <button type="button" className='boton-crear-horario' onClick={() => guardarHorario(solucion, index)}>
+                      Guardar este horario
+                    </button>
+    
+                  </div>
 
                     <div className="matriz-horario">
                       {[...Array(horas.length + 1)].map((_, rowIndex) => (
@@ -728,23 +765,33 @@ const navigate = useNavigate();
                             }
 
                             const diaActual = diasSemana[colIndex - 1];
-                            const horaInicioActual = horas[rowIndex - 1].split('-')[0];
+                            const horaInicioActual = horasInicio[rowIndex - 1];
+
+                            const ocupadaPorAnterior = eventos.some(ev => {
+                              if (ev.dia !== diaActual) return false;
+                              const inicioIndex = horasInicio.indexOf(ev.hora_inicio);
+                              const esDobleHora = ev.hora_fin === horasInicio[inicioIndex + 2];
+                              return esDobleHora && horasInicio[inicioIndex + 1] === horaInicioActual;
+                            });
+                            if (ocupadaPorAnterior) return null;
 
                             const eventosEnCelda = eventos.filter(ev =>
                               ev.dia === diaActual && ev.hora_inicio === horaInicioActual
                             );
 
+                            // ¿Alguno de los eventos de esta  dura 2 horas?
+                            const inicioIndex = horasInicio.indexOf(horaInicioActual);
+                            const esDobleHora = eventosEnCelda.some(ev => ev.hora_fin === horasInicio[inicioIndex + 2]);
+                            const rowSpan = esDobleHora ? 2 : 1;
+
                             return (
-                              <div key={colIndex} className="celda-horario">
+                              <div key={colIndex} className="celda-horario" style={{ gridRow: `span ${rowSpan}` }}>
                                 {eventosEnCelda.map((ev, idx) => (
                                   <div key={idx} className="celda-horario-titulo-asignatura">
                                     {ev.nombre}
                                     <div className='celda-horario-caracteristicas-asignatura'>
                                       <div className='celda-horario-asignatura-informacion'>{ev.modalidad}</div>
-                                      {ev.grupo && (
-                                        <div className='celda-horario-asignatura-informacion'>Grupo {ev.grupo}</div>
-                                      )}
-                                      <div className='celda-horario-asignatura-informacion'>{ev.hora_inicio} - {ev.hora_fin}</div>
+                                      {ev.grupo && (<div className='celda-horario-asignatura-informacion'>{ev.grupo}</div>)}
                                       <div className='celda-horario-asignatura-informacion'>{ev.cuatrimestre} cuatri</div>
                                       <div className='celda-horario-asignatura-informacion'>{ev.curso} curso</div>
                                     </div>
@@ -757,17 +804,12 @@ const navigate = useNavigate();
                       ))}
                     </div>
 
-                    <button type="button" className='boton-horario' onClick={() => guardarHorario(solucion, index)}>
-                      Guardar este horario
-                    </button>
                   </div>
                 );
               })}
             </div>
 
-              <div className='contenedor-botones-creacion-horario'> 
-                  <button className='boton-individual-general' onClick={() => setPasoActual(4)}>Anterior</button>      
-              </div>
+           
 
             </div>
 

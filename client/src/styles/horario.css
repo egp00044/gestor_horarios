@@ -19,7 +19,7 @@
 @font-face {
   font-family: 'Alte Haas Grotesk';
   src: url('fonts/AlteHaasGroteskBold.woff2') format('woff2');
-  font-weight: bold; /* Indica que este archivo es para cuando uses 'font-weight: bold' o etiquetas <strong> */
+    /* Indica que este archivo es para cuando uses 'font-weight: bold' o etiquetas <strong> */
   font-style: normal;
   font-display: swap;
 }
@@ -87,7 +87,7 @@
   flex: 0 0 90%; /* ancho fijo del 65% */
   border-radius: 12px;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-  background-color: #f8f8f980;
+  background-color: #f8f8f910;
 
   /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex; /* Activo el flexbox */
@@ -95,14 +95,14 @@
 }
 
 .nombre-horario{
-  padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.5rem;
   background-color: #f8f8f950;
   border-radius: 10px 10px 0 0;
 
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-family: 'Iosevka Charon';
-  color: #5C1E1880;
-  font-weight: bold;
+  color: #F8F8F9;
+   
   font-size: 1.5rem;
   text-align: left;
 
@@ -137,13 +137,12 @@
   flex-direction: row;       /* row en vez de "flex-start" (que no existe) */
   justify-content: flex-end; /* esto empuja los hijos hacia la derecha */
   gap: 0.75rem;
-  width: 100%; 
 }
 
 /*------------------------ MATRIZ HORARIO LISTADO --------------------*/
 .listado-matriz-horario {
   display: grid;
-  grid-template-columns: repeat(6, 1fr); /* 1 col horas + 5 días */
+  grid-template-columns: 6rem repeat(5, 1fr); 
   grid-auto-rows: minmax(60px, auto);    /* altura mínima uniforme */
   gap: 0.5rem;
   margin: 10px 15px 15px 10px;
@@ -184,8 +183,8 @@
 
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-size: x-large;  /* tamaño de la fuente */
-  font-weight: bold;
-  color: #5C1E1880;
+   
+  color: #F8F8F9;
 }
 
 
@@ -196,13 +195,13 @@
   align-items: center;
   justify-content: center;
   border-radius: 6px;
-  /*background-color: #5C1E18;*/
+  background-color: #5C181850;
   
 
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-size: 1rem;  /* tamaño de la fuente */
-  font-weight: bold;
-  color: #5C1E1880;
+   
+  color: #F8F8F9;
 }
 
 
@@ -222,7 +221,7 @@
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-family: 'Iosevka Charon';
   font-size: 15px;/* tamaño de la fuente */
-  font-weight: bold;
+   
   color: white;
 }
 
@@ -253,7 +252,7 @@
   font-family: 'Iosevka Charon';
   text-align: center;
   font-size: smaller;  /* tamaño de la fuente */
-  font-weight: bold;
+   
   color: white;
 
 }
@@ -282,7 +281,7 @@
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-family: 'Iosevka Charon';
   font-size: 15px;/* tamaño de la fuente */
-  font-weight: bold;
+   
   color: white;
 }
 
@@ -313,7 +312,7 @@
   font-family: 'Iosevka Charon';
   text-align: center;
   font-size: smaller;  /* tamaño de la fuente */
-  font-weight: bold;
+   
   color: white;
 
 }
@@ -337,34 +336,41 @@
 }
 
 .contenedor-editar-horario{
-  width: 80%;
 /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;
-  gap: 2rem;
+  gap: 1rem;
   flex-direction: row;
+  justify-content: space-between; /* cada hijo a un extremo */
 }
 
+.contenedor-horario-y-nombre {
+  display: flex;
+  flex-direction: column;
+  width: 100%; 
+  margin: 0.75px;
+}
 
-.intup-nombre-horario{
-  width: 275px;
+.input-nombre-horario{
+  width: 30%;
   padding: 0.4rem;  
   font-size: 0.9rem;
-  border: 1px solid #f5be91;
+  border: 1px solid #5C1818;
   border-radius: 4px;
   background-color: #fff7f1;
 }
 
 /* Tarjetas de horarios */
 .contenedor-editar-horario-matriz {
-  background-color: #FAF9F980;
-  width: 85%;
-  padding: 0 1.5rem 0 1.5rem 1.5rem; /* Margen interno entre la contenedor principal y los hijos */
-  border-radius: 12px;
+  width: 100%;
+  padding: 0 1.5rem 1.5rem 1.5rem; 
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
 
   /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex; /* Activo el flexbox */
   flex-direction: column; /* Coloco a los hijos el fila */
+
+  overflow-x: auto;
+  box-sizing: border-box;
 }
 
 .contenedor-botones-editar-horario{
@@ -379,7 +385,7 @@
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-family: 'Iosevka Charon';
   color: white;
-  font-weight: bold;
+   
   font-size: 0.8rem;
 }
 
@@ -398,7 +404,7 @@
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-family: 'Iosevka Charon';
   color: #5C1E18;
-  font-weight: bold;
+   
   font-size: 1.8rem;
   text-decoration: none;
 }
@@ -536,7 +542,7 @@
 
 /* --- CARACTERÍSTICAS DEL TEXTO --- */
   color: #5c1818;
-  font-weight: bold;
+   
   font-family: 'Inria Sans', sans-serif;  
   font-size: medium;
 }
@@ -649,9 +655,18 @@
   font-family: 'Inria Sans', sans-serif;
 }
 .creacion-horario-caja-asignatura.seleccionada {
-  background-color: #78E2AD; /* verde o el color que prefieras */
+  background-color: var(--color-seleccion, #78E2AD); 
   color: white;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+}
+.paso-cursadas {
+  --color-seleccion: #78E2AD; 
+}
+.paso-excluidas {
+  --color-seleccion: #E27878;
+}
+.paso-deseadas {
+  --color-seleccion: #789AE2; 
 }
 /*--------*/
 
@@ -671,7 +686,7 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  font-weight: bold;
+   
 }
 
 .lista-botones-filtro {
@@ -712,30 +727,27 @@
 .opcion-horario-generado{
   display: flex;
   flex-direction: column;
-  padding: 30px;
   border-radius: 10px;
   background-color: #FAF9F980;
-
 }
 
 /*----------------------------------------------   ESTILOS GENERALES ---------------------------------------- */
 
 .edicion-nombre-horario{
-  padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+  padding: 0.75rem 0.75rem 0.75rem 1.5rem;
   background-color: #f8f8f950;
   border-radius: 10px 10px 0 0;
-
+  width: 100%;
+  
   /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex; /* Activo el flexbox */
-  flex-direction: row; /* Coloco a los hijos el fila */
-  gap: 1rem;
-  justify-content: flex-start;
-  align-items: flex-start;
+  justify-content: space-between;
+  align-items: center;
 
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-family: 'Iosevka Charon';
   color: #5C1E18;
-  font-weight: bold;
+   
   font-size: 1.2rem;
   text-align: left;
 }
@@ -757,6 +769,8 @@
   
   color: #FAF9F9;
   font-weight: bold;
+  font-size: 1rem;
+   
 }
 
 .listado-asignaturas-creacion-horario {
@@ -785,10 +799,19 @@
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-family: 'Iosevka Charon';
   color: white;
-  font-weight: bold;
+   
   font-size: 0.8rem;
 }
 
+.cabecera-paso-horarios-generados {
+  display: flex;
+  flex-direction: row;
+  align-items: center;       /* alinea verticalmente título y botón */
+  justify-content: space-between; /* título a la izq, botón a la der */
+  width: 100%;
+  flex-wrap: wrap;           /* por si en pantallas pequeñas no cabe */
+  gap: 1rem;
+}
 
 
 .boton-individual-general {
@@ -803,7 +826,6 @@
 /* --- CARACTERÍSTICAS DEL TEXTO --- */
   color: white;
   text-decoration: none;
-  font-weight: bold;
 }
 .boton-individual-general:hover {
   color: #5C1E18;
@@ -813,7 +835,7 @@
 
 .boton-horario {
   flex: 0 0 1px;
-  display: inline-block; /* Crucial para que el padding en etiquetas <a> funcione correctamente */
+  display: inline-block;
   border: 2px solid transparent; /* Reserva el espacio para el borde del hover */
   padding: 0.5rem 1rem;
   border-radius: 8px;
@@ -823,14 +845,35 @@
 /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-family: 'Iosevka Charon';
   color: #645573;
-  font-weight: bold;
+   
   font-size: 0.8rem;
   text-decoration: none;
-  font-weight: bold;
+   
 }
 .boton-horario:hover {
   color: #f8f8f9;
   background-color: #645573;
+}
+
+.boton-crear-horario {
+  display: inline-block; 
+  border: 2px solid transparent; /* Reserva el espacio para el borde del hover */
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  background-color: #5C1818;
+  transition: background-color 0.3s;
+
+/* --- CARACTERÍSTICAS DEL TEXTO --- */
+  font-family: 'Iosevka Charon';
+  color: #f8f8f9;
+   
+  font-size: 0.8rem;
+  text-decoration: none;
+   
+}
+.boton-crear-horario:hover {
+  color: #5C1818;
+  background-color: #f8f8f9;
 }
 
 /*--------------------------------------------*/
@@ -840,29 +883,27 @@
 /*------------------------ MATRIZ HORARIO --------------------*/
 .matriz-horario {
   /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
-  display: flex;
-  flex-direction: column;
+  display: grid !important;
+  grid-template-columns: 8rem repeat(5, minmax(140px, 1fr));
   gap: 0.5rem;
   margin: 10px 15px 15px 10px;
-
+  min-width: 900px; 
 }
 
 .fila-horario {
-/* --- DISTRIBUCIÓN DE LOS HIJOS --- */
-display: flex;
-gap: 0.5rem;
+  display: contents;
 }
 
 .celda-horario {
-  flex: 1;
-  /*height: 60px;*/
   padding: 10px;
-
-  width: max-content; 
+  width: 100%;
+  min-width: 0; 
   max-width: 100%;
-  height: auto;         /* alto justo al contenido */
+  height: auto;
   border-radius: 6px;
   background-color: #5C1E1880;
+  box-sizing: border-box;
+  overflow: hidden;
 
   /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;
@@ -876,9 +917,10 @@ gap: 0.5rem;
 
 
 .celda-horario-dias {
-  flex: 1;
   height: 60px;
   border-radius: 6px;
+  min-width: 0;
+  box-sizing: border-box;
   /*background-color: #5C1E18;*/
 
   /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
@@ -890,25 +932,25 @@ gap: 0.5rem;
 
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-size: x-large;  /* tamaño de la fuente */
-  font-weight: bold;
-  color: #5C1E1880;
+   
+  color: #F8F8F9;
 }
 
 
 .celda-horario-horas {
   display: flex;
-  flex: 1;
-  max-width: 8rem;
   align-items: center;
   justify-content: center;
   border-radius: 6px;
-  /*background-color: #5C1E18;*/
+  min-width: 0;
+  box-sizing: border-box;
+  background-color: #5C1E1850;
   
 
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-size: 1rem;  /* tamaño de la fuente */
-  font-weight: bold;
-  color: #5C1E1880;
+   
+  color: #F8F8F9;
 }
 
 
@@ -928,21 +970,22 @@ gap: 0.5rem;
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-family: 'Iosevka Charon';
   font-size: medium;  /* tamaño de la fuente */
-  font-weight: bold;
+   
   color: #f8f8f9;
 }
 
 
 .celda-horario-caracteristicas-asignatura {
-  flex: 1;
   width: 100%;      
   height: auto;         /* alto justo al contenido */
   border-radius: 6px;
   margin: 5px;
+  box-sizing: border-box;
 
   /* --- DISTRIBUCIÓN DE LOS HIJOS --- */
   display: flex;
   flex-direction: row;
+  flex-wrap: wrap; 
   align-items: flex-start; /* Eje horizontal */
   justify-content: center; /* Eje vertical */
   gap: 10px;
@@ -950,19 +993,20 @@ gap: 0.5rem;
 }
 
 .celda-horario-asignatura-informacion {
-  flex: 1;
   height: auto;         /* alto justo al contenido */
   border-radius: 6px;
   background-color: #5c1818;
-  padding: 0.15rem;
+  padding: 0.15rem 0.4rem;
+  box-sizing: border-box;
+  max-width: 100%;
 
   /* --- CARACTERÍSTICAS DEL TEXTO --- */
   font-family: 'Iosevka Charon';
   text-align: center;
   font-size: smaller;  /* tamaño de la fuente */
-  font-weight: bold;
+   
+  white-space: normal;  
   color: white;
-
 }
 
 /*--------------------------------------------*/
@@ -1038,7 +1082,7 @@ gap: 0.5rem;
 .texto-separador-curso {
   font-family: 'Inria Sans', sans-serif;
   font-size: 1.25rem;
-  font-weight: bold;
+   
   color: #F8F8F9;
   white-space: nowrap;
 }
@@ -1048,4 +1092,27 @@ gap: 0.5rem;
   height: 2px;
   background-color: #F8F8F9;
   opacity: 0.3;
+}
+
+
+
+.contenedor-warnings-horario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0 1rem;
+  margin-bottom: 1rem;
+  box-sizing: border-box;
+}
+
+.warning-horario {
+  background-color: #f5be9180;
+  border-left: 4px solid #f5be91;
+  border-radius: 6px;
+  padding: 0.75rem 1rem;
+  color: #5C1E18;
+  font-family: 'Iosevka Charon';
+  font-size: 0.9rem;
+  font-weight: bold;
 }

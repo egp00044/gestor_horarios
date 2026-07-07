@@ -12,9 +12,9 @@ const createRootUser = async () => {
       password: hashedPassword,
       role: 'admin',
     });
-    console.log('✅ Usuario root creado');
+    console.log('Usuario root creado');
   } else {
-    console.log('ℹ️ Usuario root ya existe');
+    console.log('Usuario root ya existe');
   }
 };
 

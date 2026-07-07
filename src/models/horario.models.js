@@ -1,10 +1,9 @@
 import mongoose from 'mongoose'
 
-// Indico a mongoodb que es lo que voy a guardar
 const horarioSchema = new mongoose.Schema({
     nombre: {
         type: String,
-        trim: true, // elimina los espacios en blanco al comienzo y final de la cadena
+        trim: true, 
         default: 'nuevo horario',
     },
     asignaturas: [ 
@@ -29,5 +28,4 @@ const horarioSchema = new mongoose.Schema({
     timestamps: true
 })
 
-// me permite interactuar con el objeto 
 export default mongoose.model('Horario', horarioSchema)
