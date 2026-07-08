@@ -36,11 +36,11 @@ export const AuthProvider = ({ children }) => {
   
   const signup = async (user) => {
     try {
-        const res = await registerRequest(user);
-        if (res.status === 200) {
-          setUser(res.data);
-          setIsAuthenticated(true);
-        }
+      const res = await registerRequest(user);
+      if (res.status === 201) {
+        setUser(res.data);
+        setIsAuthenticated(true);
+      }
     } catch (error) {
       console.log(error.response.data);
       setErrors(error.response.data.message);
