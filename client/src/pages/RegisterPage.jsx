@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form';
 import { useAuth } from '../context/AuthContext';
 import { useEffect } from 'react';
 import { useNavigate, Link, useLocation } from 'react-router-dom';
-import foto from '../assets/foto-biblioteca.png';  // La ruta relativa correcta
+import foto from '../assets/foto-biblioteca.png';  
 
 function RegisterPage() {
     const {

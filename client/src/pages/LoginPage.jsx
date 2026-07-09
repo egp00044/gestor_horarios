@@ -3,7 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useNavigate , useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
 import {Link} from 'react-router-dom';
-import foto from '../assets/foto.jpg';  // La ruta relativa correcta
+import foto from '../assets/foto.jpg';  
 
 
 function LoginPage() {

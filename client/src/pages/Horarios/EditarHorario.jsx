@@ -48,6 +48,9 @@ function EditarHorario() {
         setNombreHorario(horarioEncontrado.nombre || "");
         const idsPrevios = horarioEncontrado.asignaturas.map(asig => asig._id || asig);
         setAsignaturasSeleccionadas(idsPrevios);
+
+        const idsItinerariosPrevios = (horarioEncontrado.itinerarios || []).map(itin => itin._id || itin);
+        setItinerariosSeleccionados(idsItinerariosPrevios);
       }
     }
   }, [id, horarios]);
@@ -109,7 +112,20 @@ function EditarHorario() {
   if (!horarioActual) return <div className="cargando">Cargando horario...</div>;
 
   const itinerariosDelHorario = horarioActual.itinerarios || [];
-  const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+  const itinerariosParaMostrar = menuAbierto
+  ? seleccionTemporal.flatMap(asigId => {
+      const grupos = gruposSeleccionados[asigId] || {};
+      return itinerarios.filter(itin => {
+        const mismaAsignatura = String(itin.asignatura?._id || itin.asignatura) === String(asigId);
+        if (!mismaAsignatura) return false;
+        if (itin.modalidad === 'teoria') return grupos.teoria != null && itin.grupo === grupos.teoria;
+        if (itin.modalidad === 'practicas') return grupos.practica != null && itin.grupo === grupos.practica;
+        return false;
+      });
+    })
+  : itinerarios.filter(itin => itinerariosSeleccionados.includes(itin._id));
+
+  const asignaturasParaMostrar = menuAbierto? asignaturas: asignaturas.filter(a => asignaturasSeleccionadas.includes(a._id));  const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
   const horas = ['08:30', '09:30', '10:30', '11:30', '12:30', '13:30', '14:30',
     '15:30', '16:30', '17:30', '18:30', '19:30', '20:30'];
 
@@ -118,11 +134,13 @@ function EditarHorario() {
 
     const gi = {};
     asignaturasSeleccionadas.forEach(asigId => {
-      const itinTeoria = itinerariosDelHorario.find(itin =>
+      const itinTeoria = itinerarios.find(itin =>
+        itinerariosSeleccionados.includes(itin._id) &&
         String(itin.asignatura?._id || itin.asignatura) === String(asigId) &&
         itin.modalidad === 'teoria'
       );
-      const itinPractica = itinerariosDelHorario.find(itin =>
+      const itinPractica = itinerarios.find(itin =>
+        itinerariosSeleccionados.includes(itin._id) &&
         String(itin.asignatura?._id || itin.asignatura) === String(asigId) &&
         itin.modalidad === 'practicas'
       );
@@ -174,13 +192,12 @@ const handleAceptar = () => {
       .map(itin => itin._id);
   });
 
-  // Guardamos en un estado local (por ejemplo itinerariosSeleccionados) para usarlo luego en handleSubmit
   setItinerariosSeleccionados(idsItinerarios);
   setMenuAbierto(false);
 };
 
   const handleCancelar = () => {
-    setSeleccionTemporal([...asignaturasSeleccionadas]); // antes: []
+    setSeleccionTemporal([...asignaturasSeleccionadas]); 
     setGruposSeleccionados(gruposIniciales);
     setAsignaturaPendiente(null);
     setGruposBorrador({ teoria: null, practica: null });
@@ -262,7 +279,7 @@ const handleAceptar = () => {
                     const diaActual = diasSemana[colIndex - 1];
                     const horaInicioActual = horas[rowIndex - 1];
 
-                    const ocupadaPorAnterior = itinerariosDelHorario.some(itin => {
+                    const ocupadaPorAnterior = itinerariosParaMostrar.some(itin => {
                       if (itin.dia?.trim() !== diaActual) return false;
                       const inicioIndex = horas.indexOf(itin.hora_inicio?.trim());
                       const esDobleHora = itin.hora_fin?.trim() === horas[inicioIndex + 2];
@@ -270,7 +287,7 @@ const handleAceptar = () => {
                     });
                     if (ocupadaPorAnterior) return null;
 
-                    const itinerarioEncontrado = itinerariosDelHorario.find(itin =>
+                    const itinerarioEncontrado = itinerariosParaMostrar.find(itin =>
                       itin.dia?.trim() === diaActual && itin.hora_inicio?.trim() === horaInicioActual
                     );
 
@@ -280,7 +297,7 @@ const handleAceptar = () => {
                     const rowSpan = esDobleHora ? 2 : 1;
 
                     const asignaturaEncontrada = itinerarioEncontrado
-                      ? horarioActual.asignaturas.find(asig =>
+                      ? asignaturasParaMostrar.find(asig =>
                           String(asig._id) === String(itinerarioEncontrado.asignatura?._id || itinerarioEncontrado.asignatura)
                         )
                       : null;

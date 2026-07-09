@@ -65,7 +65,7 @@ function HorariosIndex() {
 
       <div className="contenedor-listado-horarios">
         {horariosUsuario.map((horario) => {
-        // Usamos directamente los itinerarios guardados en el propio horario -> no el contexto global (que mezclaría otros grupos/prácticas no elegidos)
+        // Usamos directamente los itinerarios guardados en el propio horario 
         const itinerariosDelHorario = horario.itinerarios || [];
 
 
@@ -96,40 +96,22 @@ function HorariosIndex() {
 
                         const diaActual = diasSemana[colIndex - 1];
                         const horaInicioActual = horas[rowIndex - 1].split('-')[0];
+                        const ocupadaPorAnterior = itinerariosDelHorario.some(itin => {
+                          if (itin.dia?.trim() !== diaActual) return false;
+                          const inicioIndex = horas.indexOf(itin.hora_inicio?.trim());
+                          const esDobleHora = itin.hora_fin?.trim() === horas[inicioIndex + 2];
+                          return esDobleHora && horas[inicioIndex + 1] === horaInicioActual;
+                        });
 
-
-
-  // ¿Esta celda ya está ocupada por una clase de 2h de la fila anterior?
-  const ocupadaPorAnterior = itinerariosDelHorario.some(itin => {
-    if (itin.dia?.trim() !== diaActual) return false;
-    const inicioIndex = horas.indexOf(itin.hora_inicio?.trim());
-    const esDobleHora = itin.hora_fin?.trim() === horas[inicioIndex + 2]; // salta 2 slots
-    return esDobleHora && horas[inicioIndex + 1] === horaInicioActual;
-  });
-
-  // Si está ocupada, no renderizamos nada (el rowSpan de la celda anterior la cubre)
-  if (ocupadaPorAnterior) return null;
-
-
-
-
+                        if (ocupadaPorAnterior) return null;
                         const itinerarioEncontrado = itinerariosDelHorario.find(itin =>
                           itin.dia?.trim() === diaActual && itin.hora_inicio?.trim() === horaInicioActual
                         );
+                        const inicioIndex = horas.indexOf(horaInicioActual);
+                        const esDobleHora = itinerarioEncontrado &&
+                          itinerarioEncontrado.hora_fin?.trim() === horas[inicioIndex + 2];
 
-
-
-
-// ¿Dura 2 horas?
-  const inicioIndex = horas.indexOf(horaInicioActual);
-  const esDobleHora = itinerarioEncontrado &&
-    itinerarioEncontrado.hora_fin?.trim() === horas[inicioIndex + 2];
-
-  const rowSpan = esDobleHora ? 2 : 1;
-
-
-
-
+                        const rowSpan = esDobleHora ? 2 : 1;
                         const asignaturaEncontrada = itinerarioEncontrado ? horario.asignaturas.find(asig =>
                               String(asig._id) === String(itinerarioEncontrado.asignatura?._id || itinerarioEncontrado.asignatura)
                             )

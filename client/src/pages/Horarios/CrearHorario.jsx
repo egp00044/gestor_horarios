@@ -159,8 +159,8 @@ const navigate = useNavigate();
     setFiltros(prev => ({
       ...prev,
       [campo]: prev[campo].includes(valor)
-        ? prev[campo].filter(v => v !== valor)  // quita si ya está
-        : [...prev[campo], valor]               // añade si no está
+        ? prev[campo].filter(v => v !== valor) 
+        : [...prev[campo], valor]               
     }));
   };
 
@@ -701,7 +701,7 @@ const horasInicio = horas.map(h => h.split('-')[0]);
 
               {Array.isArray(soluciones) && soluciones.map((solucion, index) => {
 
-                // Construimos, para esta solución, una lista plana de "eventos" a pintar:
+                // Construimos, para esta solución, una lista plana de eventos a pintar
                 // cada sesión de teoría o práctica de cada asignatura, ya resuelta por el backend.
                 const eventos = solucion.flatMap(asig => {
                   const eventosTeoria = (asig.sesionesTeoria || []).map(sesion => ({
@@ -779,7 +779,6 @@ const horasInicio = horas.map(h => h.split('-')[0]);
                               ev.dia === diaActual && ev.hora_inicio === horaInicioActual
                             );
 
-                            // ¿Alguno de los eventos de esta  dura 2 horas?
                             const inicioIndex = horasInicio.indexOf(horaInicioActual);
                             const esDobleHora = eventosEnCelda.some(ev => ev.hora_fin === horasInicio[inicioIndex + 2]);
                             const rowSpan = esDobleHora ? 2 : 1;
